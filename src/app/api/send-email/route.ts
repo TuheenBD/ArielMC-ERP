@@ -153,7 +153,7 @@ export async function POST(req: NextRequest) {
         port,
         secure: port === 465,
         auth: { user, pass },
-        tls: { rejectUnauthorized: false },
+        tls: { rejectUnauthorized: true },
       });
 
       const info = await transporter.sendMail({
