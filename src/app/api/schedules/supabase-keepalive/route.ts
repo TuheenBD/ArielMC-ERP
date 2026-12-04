@@ -1,5 +1,4 @@
 import { handleSchedule } from '@vercel/schedules';
-import { createClient } from '@supabase/supabase-js';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,30 +8,42 @@ export const dynamic = 'force-dynamic';
  * the 7-day inactivity auto-pause threshold.
  */
 export const POST = handleSchedule(async (metadata) => {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const supabaseKey =
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim() ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim().replace(/\/+$/, '');
+  const candidateKeys = [
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim(),
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim(),
+  ].filter((value): value is string => Boolean(value));
 
-  if (!supabaseUrl || !supabaseKey) {
+  if (!supabaseUrl || candidateKeys.length === 0) {
     console.warn('[Supabase Keep-Alive] Skipping run: Supabase credentials are not configured.');
     return;
   }
 
-  const supabase = createClient(supabaseUrl, supabaseKey, {
-    auth: { persistSession: false, autoRefreshToken: false },
-  });
+  const endpoint = `${supabaseUrl}/rest/v1/products?select=id&limit=1`;
+  let lastFailure = 'Unknown error';
 
-  const { count, error } = await supabase
-    .from('products')
-    .select('id', { count: 'exact', head: true })
-    .limit(1);
+  for (const apiKey of candidateKeys) {
+    const response = await fetch(endpoint, {
+      method: 'GET',
+      headers: {
+        apikey: apiKey,
+        Authorization: `Bearer ${apiKey}`,
+        Accept: 'application/json',
+      },
+      cache: 'no-store',
+    });
 
-  if (error) {
-    throw new Error(`Supabase keep-alive query failed: ${error.message}`);
+    if (response.ok) {
+      const rows = (await response.json().catch(() => [])) as unknown[];
+      console.log(
+        `[Supabase Keep-Alive] OK (${metadata.name} / ${metadata.executionId}) — HTTP ${response.status}, rows=${Array.isArray(rows) ? rows.length : 0}`
+      );
+      return;
+    }
+
+    const body = await response.text().catch(() => '');
+    lastFailure = `HTTP ${response.status}${body ? `: ${body.slice(0, 200)}` : ''}`;
   }
 
-  console.log(
-    `[Supabase Keep-Alive] OK (${metadata.name} / ${metadata.executionId}) — products count=${count ?? 0}`
-  );
+  throw new Error(`Supabase keep-alive query failed (${lastFailure})`);
 });
