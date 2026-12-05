@@ -70,7 +70,21 @@ export interface CorporateCommunication {
   whatsappIntl: string;
   emails: string[];
   emailSystems: {
-    hostinger: {
+    zoho?: {
+      provider: string;
+      webmailUrl: string;
+      accounts: {
+        general: string;
+        compliance: string;
+        executive: string;
+      };
+      serverSettings: {
+        imap: string;
+        smtp: string;
+        pop: string;
+      };
+    };
+    hostinger?: {
       provider: string;
       webmailUrl: string;
       accounts: {
@@ -1487,7 +1501,7 @@ export type EmailTemplateType =
   | 'B2B_PITCH'
   | 'CUSTOM';
 
-export type EmailProviderType = 'RESEND' | 'POSTMARK' | 'HOSTINGER' | 'GMAIL' | 'SIMULATED';
+export type EmailProviderType = 'RESEND' | 'POSTMARK' | 'ZOHO' | 'HOSTINGER' | 'GMAIL' | 'SIMULATED';
 
 export interface EmailQueueItem {
   id: string;

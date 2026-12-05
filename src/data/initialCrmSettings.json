@@ -101,23 +101,8 @@
       "prob": 0
     }
   ],
-  "users": [
-    {
-      "markets": [
-        "All"
-      ],
-      "role": "admin",
-      "salt": "ce22fd98f801a9ce3ac67e803b885104",
-      "created": "2026-10-11T16:21:58.099Z",
-      "mobile": "+8801819273458",
-      "name": "Syed Akramul Hassan",
-      "photo": "https://drive.google.com/thumbnail?id=1EFBc1snw1MGvnuTLtJzvJUA6zNHj2ApD&sz=w400",
-      "id": "tuheen",
-      "hash": "0ba0ec31054d6b4800c84b8fb402e2bd184bc99690679c245ca5b545d04468f6",
-      "email": "tuheen@arielmc.com"
-    }
-  ],
-  "requests": "",
+  "users": [],
+  "requests": [],
   "products": [
     {
       "name": "Laminated jute market tote",

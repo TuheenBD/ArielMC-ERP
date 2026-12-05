@@ -6,10 +6,11 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 const PERMITTED_COMPANIES = ['ARIELMC', 'ARIEL_ENERGY'];
-const SYNC_SECRET = process.env.ARIELMC_SYNC_SECRET || 'arielmc-sovereign-sync-key-2026';
+const SYNC_SECRET = (process.env.ARIELMC_SYNC_SECRET || '').trim();
 const DB_FILE_PATH = path.join(process.cwd(), 'src', 'data', 'crmDatabaseSnapshot.json');
 
 function verifyAuth(request: NextRequest): boolean {
+  if (!SYNC_SECRET) return false;
   const authHeader = request.headers.get('x-arielmc-sync-key') || request.headers.get('authorization');
   if (!authHeader) return false;
   const token = authHeader.replace('Bearer ', '').trim();

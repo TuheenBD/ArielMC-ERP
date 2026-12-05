@@ -279,7 +279,7 @@ ${emailNotes ? `💬 *Remarks:* ${emailNotes}\n---------------------------------
   };
 
   // External Webmail launcher
-  const handleLaunchWebmail = (provider: 'GMAIL' | 'HOSTINGER' | 'DEFAULT') => {
+  const handleLaunchWebmail = (provider: 'GMAIL' | 'ZOHO' | 'DEFAULT') => {
     const subject = encodeURIComponent(emailSubject);
     const body = encodeURIComponent(generatedEmailBody);
 
@@ -288,8 +288,8 @@ ${emailNotes ? `💬 *Remarks:* ${emailNotes}\n---------------------------------
         `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recipientEmail)}&su=${subject}&body=${body}`,
         '_blank'
       );
-    } else if (provider === 'HOSTINGER') {
-      window.open('https://mail.hostinger.com', '_blank');
+    } else if (provider === 'ZOHO') {
+      window.open('https://mail.zoho.com', '_blank');
     } else {
       window.location.href = `mailto:${recipientEmail}?subject=${subject}&body=${body}`;
     }
@@ -368,7 +368,7 @@ ${emailNotes ? `💬 *Remarks:* ${emailNotes}\n---------------------------------
             }`}
           >
             <Mail className="w-4 h-4" />
-            <span>Email Transmittal (Hostinger / Gmail)</span>
+            <span>Email Transmittal (Zoho Mail / Gmail)</span>
           </button>
 
           <button
@@ -501,14 +501,14 @@ ${emailNotes ? `💬 *Remarks:* ${emailNotes}\n---------------------------------
 
                 <button
                   type="button"
-                  onClick={() => setEmailProvider('HOSTINGER')}
+                  onClick={() => setEmailProvider('ZOHO')}
                   className={`p-2.5 rounded-xl border text-left transition-all ${
-                    emailProvider === 'HOSTINGER'
+                    emailProvider === 'ZOHO' || emailProvider === 'HOSTINGER'
                       ? 'bg-[#1F3A2E] border-[#673AB7] shadow-md ring-1 ring-[#673AB7]'
                       : 'bg-black/20 border-white/10 hover:border-white/20'
                   }`}
                 >
-                  <div className="font-bold text-white text-xs">Hostinger Mail</div>
+                  <div className="font-bold text-white text-xs">Zoho Mail</div>
                   <div className="text-[9.5px] text-purple-300 font-mono">@arielmc.com</div>
                 </button>
 
@@ -633,11 +633,11 @@ ${emailNotes ? `💬 *Remarks:* ${emailNotes}\n---------------------------------
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleLaunchWebmail('HOSTINGER')}
+                    onClick={() => handleLaunchWebmail('ZOHO')}
                     className="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-gray-300 border border-white/10 text-[11px] font-medium flex items-center gap-1.5 transition-colors"
                   >
                     <ExternalLink className="w-3 h-3 text-purple-400" />
-                    <span>Hostinger Mail</span>
+                    <span>Zoho Mail</span>
                   </button>
                 </div>
 

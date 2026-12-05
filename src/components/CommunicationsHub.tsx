@@ -80,7 +80,7 @@ export const CommunicationsHub: React.FC = () => {
 
   // Gateway Selection
   const [emailProvider, setEmailProvider] = useState<EmailProviderType>('RESEND');
-  const [hostingerAccount, setHostingerAccount] = useState<'info@arielmc.com' | 'tuheen@arielmc.com'>('info@arielmc.com');
+  const [zohoAccount, setZohoAccount] = useState<'info@arielmc.com' | 'compliance@arielmc.com' | 'tuheen@arielmc.com'>('info@arielmc.com');
   const [gmailAccount, setGmailAccount] = useState<'TuheenBD@gmail.com' | 'ArielMC.BD@gmail.com'>('TuheenBD@gmail.com');
 
   // Sending & Alert State
@@ -102,9 +102,9 @@ export const CommunicationsHub: React.FC = () => {
   const [credentialsConfig, setCredentialsConfig] = useState({
     resendApiKey: '',
     postmarkToken: '',
-    hostingerHost: 'smtp.hostinger.com',
-    hostingerPort: 465,
-    hostingerPass: '',
+    zohoHost: 'smtp.zoho.com',
+    zohoPort: 465,
+    zohoPass: '',
     gmailHost: 'smtp.gmail.com',
     gmailPort: 465,
     gmailPass: '',
@@ -152,7 +152,7 @@ export const CommunicationsHub: React.FC = () => {
       status: 'sent',
       externalMessageId: 'sim-89127391',
       attempts: 1,
-      provider: 'HOSTINGER',
+      provider: 'ZOHO',
     },
   ]);
 
@@ -517,22 +517,22 @@ export const CommunicationsHub: React.FC = () => {
                   <p className="text-[11px] text-gray-500 mt-1">Instant Webhook Feedback • 99.9% Deliverability</p>
                 </div>
 
-                {/* Hostinger SMTP */}
+                {/* Zoho Mail SMTP */}
                 <div
-                  onClick={() => setEmailProvider('HOSTINGER')}
+                  onClick={() => setEmailProvider('ZOHO')}
                   className={`p-3.5 rounded-xl border-2 cursor-pointer transition-all flex flex-col justify-between ${
-                    emailProvider === 'HOSTINGER'
+                    emailProvider === 'ZOHO' || emailProvider === 'HOSTINGER'
                       ? 'border-[#673AB7] bg-white shadow-sm ring-1 ring-[#673AB7]'
                       : 'border-transparent bg-white/60 hover:bg-white text-gray-600'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-bold text-xs text-[#1F3A2E] font-heading">Hostinger Business</span>
+                    <span className="font-bold text-xs text-[#1F3A2E] font-heading">Zoho Mail (@arielmc.com)</span>
                     <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-[#EDE7F6] text-[#673AB7] font-semibold">
                       @arielmc.com
                     </span>
                   </div>
-                  <p className="text-[11px] text-gray-500 mt-1">Custom Corporate Domain • Port 465 SSL</p>
+                  <p className="text-[11px] text-gray-500 mt-1">smtp.zoho.com • Port 465 SSL</p>
                 </div>
 
                 {/* Google Workspace */}
@@ -1054,16 +1054,16 @@ export const CommunicationsHub: React.FC = () => {
                 />
               </div>
 
-              {/* Hostinger Section */}
+              {/* Zoho Mail Section */}
               <div className="p-4 rounded-xl bg-[#F8F6F2] border border-[#DDE3DD] space-y-2">
                 <h4 className="font-bold text-xs uppercase text-[#673AB7] font-heading">
-                  3. Hostinger Business Mail Password
+                  3. Zoho Mail (@arielmc.com) App Password
                 </h4>
                 <input
                   type="password"
-                  placeholder="Enter Hostinger mailbox password"
-                  value={credentialsConfig.hostingerPass}
-                  onChange={(e) => setCredentialsConfig({ ...credentialsConfig, hostingerPass: e.target.value })}
+                  placeholder="Enter Zoho Mail App Password (smtp.zoho.com:465)"
+                  value={credentialsConfig.zohoPass}
+                  onChange={(e) => setCredentialsConfig({ ...credentialsConfig, zohoPass: e.target.value })}
                   className="w-full p-2 bg-white border border-[#DDE3DD] rounded-lg font-mono"
                 />
               </div>

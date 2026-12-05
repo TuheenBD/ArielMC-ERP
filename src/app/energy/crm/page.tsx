@@ -45,7 +45,7 @@ import AfterSalesSlaManagement from '@/components/crm/AfterSalesSlaManagement';
 import ProjectFinancialControl from '@/components/crm/ProjectFinancialControl';
 import QuadPlatformSyncModal from '@/components/crm/QuadPlatformSyncModal';
 import QuadPlatformSyncModule from '@/components/crm/QuadPlatformSyncModule';
-import UserProfileModal, { DEMO_USERS } from '@/components/crm/UserProfileModal';
+import UserProfileModal from '@/components/crm/UserProfileModal';
 import { ThemeSelector, getThemeTokens } from '@/components/crm/ThemeSelector';
 import { getDhakaTimeString } from '@/lib/timeUtils';
 
@@ -188,8 +188,21 @@ export default function ArielEnergyCrmPage() {
   const [projectAccounts, setProjectAccounts] = useState(INITIAL_PROJECT_FINANCIALS);
   const [syncStatus, setSyncStatus] = useState(INITIAL_PLATFORM_SYNC);
 
-  // Active User Profile State (Strict 2SA Verified)
-  const [currentUser, setCurrentUser] = useState(DEMO_USERS[0]);
+  // Active User Profile State (Server-verified only; no DEMO_USERS bypass)
+  const [currentUser, setCurrentUser] = useState({
+    name: 'Verifying Session...',
+    email: '',
+    phone: '',
+    designation: '',
+    role: 'VIEWER',
+    department: 'GENERAL',
+    twoFactorEnabled: false,
+    twoFactorMethod: 'Server Session',
+    avatarInitials: '--',
+    avatarColor: '#1F3A2E',
+    lastLogin: '',
+  });
+  const [isAuthVerified, setIsAuthVerified] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
   // Turnkey EPC Conversion Modal State
@@ -222,6 +235,33 @@ export default function ArielEnergyCrmPage() {
       lastSyncTimestamp: `${getDhakaTimeString()} BST (UTC+6)`,
     }));
 
+    fetch('/api/auth/me', { cache: 'no-store' })
+      .then((r) => r.json())
+      .then((data) => {
+        if (data?.authenticated && data?.user) {
+          const u = data.user;
+          setCurrentUser({
+            name: u.fullName || u.email,
+            email: u.email,
+            phone: u.phone || '',
+            designation: u.designation || 'Authorized Executive',
+            role: u.role,
+            department: u.department || 'GENERAL',
+            twoFactorEnabled: Boolean(u.mfaEnabled),
+            twoFactorMethod: u.mfaEnabled ? 'Authenticator App' : 'Server Session',
+            avatarInitials: String(u.fullName || 'AMC').slice(0, 2).toUpperCase(),
+            avatarColor: '#C8A96A',
+            lastLogin: new Date().toISOString(),
+          });
+          setIsAuthVerified(true);
+        } else {
+          window.location.href = '/';
+        }
+      })
+      .catch(() => {
+        window.location.href = '/';
+      });
+
     const interval = setInterval(() => {
       setDhakaLiveClock(getDhakaTimeString());
     }, 1000);
@@ -233,12 +273,6 @@ export default function ArielEnergyCrmPage() {
     localStorage.setItem('arielmc_erp_theme', newTheme);
     document.documentElement.setAttribute('data-theme', newTheme);
     document.body.setAttribute('data-theme', newTheme);
-  };
-
-  // Switch User Profile
-  const handleSwitchUser = (email: string) => {
-    const found = DEMO_USERS.find((u) => u.email === email);
-    if (found) setCurrentUser(found);
   };
 
   // Update lead stage
@@ -651,6 +685,14 @@ export default function ArielEnergyCrmPage() {
       ? arelLeads.reduce((s, l) => s + l.proposedCapacityKwp, 0)
       : leads.reduce((s, l) => s + l.estimatedCapacityKwp, 0)) / 1000
   ).toFixed(2);
+
+  if (!isAuthVerified) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#091510] text-[#C8A96A] text-xs font-mono tracking-widest">
+        VERIFYING ENTERPRISE CLEARANCE...
+      </div>
+    );
+  }
 
   return (
     <div
@@ -1106,7 +1148,6 @@ export default function ArielEnergyCrmPage() {
         isOpen={isProfileModalOpen}
         onClose={() => setIsProfileModalOpen(false)}
         currentUser={currentUser}
-        onSwitchUser={handleSwitchUser}
       />
     </div>
   );

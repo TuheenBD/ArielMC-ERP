@@ -63,7 +63,7 @@ import {
 import { PhaseRoadmapPreview } from '@/components/PhaseRoadmapPreview';
 import { initialConsignments, securityBudgetPlan, recentSecurityAudits } from '@/data/initialLogistics';
 import { UserProfile } from '@/types/auth';
-import { INITIAL_USERS } from '@/data/initialUsers';
+import { INITIAL_USERS, UNASSIGNED_LOCKED_USER } from '@/data/initialUsers';
 import {
   fetchProducts,
   persistProduct,
@@ -254,46 +254,85 @@ export default function Home() {
     }
   };
 
-  // User Profile & Authentication State (Enforced 2SA)
+  // User Profile & Authentication State (Strictly server-verified; locked by default)
   const [users, setUsers] = useState<UserProfile[]>(INITIAL_USERS);
-  const [currentUser, setCurrentUser] = useState<UserProfile>(INITIAL_USERS[0]);
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState<UserProfile>(UNASSIGNED_LOCKED_USER);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+  const [isAuthChecking, setIsAuthChecking] = useState<boolean>(true);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(true);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
 
   // Station Notifications State
   const [notifications, setNotifications] = useState<ErpNotification[]>(INITIAL_NOTIFICATIONS);
   const [isNotificationCenterOpen, setIsNotificationCenterOpen] = useState(false);
 
-  // Load and persist users & notifications from localStorage
+  // Purge legacy client-side auth storage and verify real server session on mount
   React.useEffect(() => {
     try {
-      const cachedUsers = localStorage.getItem('arielmc_erp_all_users_v1');
-      if (cachedUsers) {
-        const parsed: UserProfile[] = JSON.parse(cachedUsers);
-        const updatedUsers = parsed.map((u) =>
-          u.id === 'usr_md_01' ? { ...u, email: 'tuheen@arielmc.com' } : u
-        );
-        setUsers(updatedUsers);
-      }
-      const cachedCurrent = localStorage.getItem('arielmc_erp_current_user_v1');
-      if (cachedCurrent) {
-        const parsedCurrent: UserProfile = JSON.parse(cachedCurrent);
-        if (parsedCurrent.id === 'usr_md_01') {
-          parsedCurrent.email = 'tuheen@arielmc.com';
-        }
-        setCurrentUser(parsedCurrent);
-      }
+      localStorage.removeItem('arielmc_erp_all_users_v1');
+      localStorage.removeItem('arielmc_erp_current_user_v1');
+      localStorage.removeItem('arielmc_erp_auth_session_active');
       const cachedNotifs = localStorage.getItem('arielmc_erp_notifications_v1');
       if (cachedNotifs) {
         setNotifications(JSON.parse(cachedNotifs));
       }
-      const authSessionActive = localStorage.getItem('arielmc_erp_auth_session_active');
-      if (authSessionActive === 'false') {
-        setIsAuthenticated(false);
-        setIsAuthModalOpen(true);
-      }
     } catch {}
+
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch('/api/auth/me', { cache: 'no-store' });
+        const data = await res.json();
+        if (!cancelled && res.ok && data?.authenticated && data?.user) {
+          const u = data.user;
+          const initials =
+            String(u.fullName || u.email || 'AMC')
+              .split(' ')
+              .map((n: string) => n[0])
+              .join('')
+              .toUpperCase()
+              .slice(0, 3) || 'AMC';
+          setCurrentUser({
+            id: u.id,
+            name: u.fullName || u.email,
+            email: u.email,
+            phone: u.phone || '',
+            designation: u.designation || 'Authorized Personnel',
+            department: u.department || 'GENERAL',
+            role: u.role,
+            approvalStatus: u.approvalStatus,
+            allowedApps: u.allowedApps || [],
+            entityAccess: u.entityAccess || ['ARIEL_BD'],
+            primaryEntity: (u.entityAccess?.[0] || 'ARIEL_BD') as EntityCode,
+            avatarInitials: initials,
+            avatarColor: u.role === 'SUPER_ADMIN' ? '#C8A96A' : '#1F3A2E',
+            twoFactorEnabled: Boolean(u.mfaEnabled),
+            twoFactorMethod: u.mfaEnabled ? 'AUTHENTICATOR_APP' : 'NONE',
+            status: 'ACTIVE',
+            lastLogin: new Date().toISOString(),
+            createdDate: (u.createdAt || new Date().toISOString()).split('T')[0],
+            activeSessions: [],
+            securityLogs: [],
+          });
+          setIsAuthenticated(true);
+          setIsAuthModalOpen(false);
+        } else if (!cancelled) {
+          setIsAuthenticated(false);
+          setIsAuthModalOpen(true);
+        }
+      } catch {
+        if (!cancelled) {
+          setIsAuthenticated(false);
+          setIsAuthModalOpen(true);
+        }
+      } finally {
+        if (!cancelled) setIsAuthChecking(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const handleToggleNotificationRead = (id: string) => {
@@ -325,45 +364,30 @@ export default function Home() {
 
   const handleUpdateCurrentUser = (updated: UserProfile) => {
     setCurrentUser(updated);
-    try {
-      localStorage.setItem('arielmc_erp_current_user_v1', JSON.stringify(updated));
-    } catch {}
   };
 
   const handleUpdateUserList = (updatedList: UserProfile[]) => {
     setUsers(updatedList);
-    try {
-      localStorage.setItem('arielmc_erp_all_users_v1', JSON.stringify(updatedList));
-    } catch {}
   };
 
   const handleLoginSuccess = (user: UserProfile) => {
     setCurrentUser(user);
     setIsAuthenticated(true);
-    try {
-      localStorage.setItem('arielmc_erp_current_user_v1', JSON.stringify(user));
-      localStorage.setItem('arielmc_erp_auth_session_active', 'true');
-    } catch {}
     setIsAuthModalOpen(false);
   };
 
-  const handleRegisterUser = (newUser: UserProfile) => {
-    const updated = [newUser, ...users];
-    setUsers(updated);
-    setCurrentUser(newUser);
-    try {
-      localStorage.setItem('arielmc_erp_all_users_v1', JSON.stringify(updated));
-      localStorage.setItem('arielmc_erp_current_user_v1', JSON.stringify(newUser));
-    } catch {}
+  const handleRegisterUser = () => {
+    // Registration is strictly server-side pending approval; never auto-authenticates
   };
 
-  const handleSignOut = () => {
+  const handleSignOut = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch {}
+    setCurrentUser(UNASSIGNED_LOCKED_USER);
     setIsAuthenticated(false);
     setIsProfileModalOpen(false);
     setIsAuthModalOpen(true);
-    try {
-      localStorage.setItem('arielmc_erp_auth_session_active', 'false');
-    } catch {}
   };
 
   // Modals
@@ -426,15 +450,16 @@ export default function Home() {
     }
   }, []);
 
-  // Hydrate cached forex rates and trigger fresh live sync
+  // Hydrate cached forex rates and trigger fresh live sync only when authenticated
   React.useEffect(() => {
+    if (!isAuthenticated) return;
     const cachedCurrs = getCachedCurrencies();
     const cachedMeta = getCachedForexMeta();
     if (cachedCurrs) setCurrencies(cachedCurrs);
     if (cachedMeta) setForexMeta(cachedMeta);
 
     handleRefreshForex();
-  }, [handleRefreshForex]);
+  }, [isAuthenticated, handleRefreshForex]);
 
   // Persistent Storage Initial Hydration & Connection Ping
   const loadPersistentData = React.useCallback(async () => {
@@ -459,8 +484,9 @@ export default function Home() {
   }, []);
 
   React.useEffect(() => {
+    if (!isAuthenticated) return;
     loadPersistentData();
-  }, [loadPersistentData]);
+  }, [isAuthenticated, loadPersistentData]);
 
   const handleOpenDocCenter = (type?: DocumentType, orderId?: string) => {
     if (type) setDocCenterType(type);
@@ -598,6 +624,28 @@ export default function Home() {
   }, [theme]);
 
   const workspaceBg = 'bg-[#FAF9F5]';
+
+  if (isAuthChecking) {
+    return (
+      <div className="flex h-screen w-screen items-center justify-center bg-[#091510] text-[#C8A96A] text-xs font-mono tracking-widest">
+        VERIFYING ENTERPRISE AUTHENTICATION...
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="min-h-screen w-screen bg-[#091510]">
+        <AuthWelcomeModal
+          isOpen={true}
+          forceLock={true}
+          onLoginSuccess={handleLoginSuccess}
+          allUsers={users}
+          onRegisterUser={handleRegisterUser}
+        />
+      </div>
+    );
+  }
 
   return (
     <div 

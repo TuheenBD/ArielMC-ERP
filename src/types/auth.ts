@@ -1,23 +1,28 @@
 import { EntityCode } from './erp';
 
-export type UserDepartment = 
+export type UserDepartment =
   | 'EXECUTIVE'
+  | 'SALES_MARKETING'
   | 'SOURCING_MERCHANDISING'
   | 'FACTORY_COMPLIANCE'
   | 'FINANCE_COMMERCIAL'
   | 'LOGISTICS_FULFILLMENT'
-  | 'IT_SYSTEMS_ADMIN';
+  | 'IT_SYSTEMS_ADMIN'
+  | 'GENERAL';
 
-export type UserRole = 
+export type UserRole =
   | 'SUPER_ADMIN'
-  | 'MANAGING_DIRECTOR'
+  | 'DIRECTOR'
+  | 'EXECUTIVE_SALES_MARKETING'
   | 'SOURCING_DIRECTOR'
   | 'COMPLIANCE_AUDITOR'
   | 'FINANCE_CONTROLLER'
   | 'LOGISTICS_MANAGER'
+  | 'MEMBER'
+  | 'VIEWER'
   | 'BUYER_VIEWER';
 
-export type TwoFactorMethod = 'AUTHENTICATOR_APP' | 'SMS_WHATSAPP' | 'NONE';
+export type TwoFactorMethod = 'AUTHENTICATOR_APP' | 'NONE';
 
 export interface UserSession {
   id: string;
@@ -47,6 +52,8 @@ export interface UserProfile {
   designation: string;
   department: UserDepartment;
   role: UserRole;
+  approvalStatus?: 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+  allowedApps?: string[];
   entityAccess: EntityCode[];
   primaryEntity: EntityCode;
   avatarInitials: string;
@@ -55,12 +62,9 @@ export interface UserProfile {
   signatureText?: string;
   twoFactorEnabled: boolean;
   twoFactorMethod: TwoFactorMethod;
-  twoFactorSecret?: string;
-  recoveryCodes?: string[];
-  status: 'ACTIVE' | 'SUSPENDED' | 'INVITED';
+  status: 'ACTIVE' | 'PENDING' | 'SUSPENDED' | 'REJECTED';
   lastLogin: string;
   createdDate: string;
-  passwordHash?: string; // Mock or encrypted
   securityLogs: SecurityLogItem[];
   activeSessions: UserSession[];
 }

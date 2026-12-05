@@ -15,7 +15,7 @@ const DB_FILE_PATH = path.join(process.cwd(), 'src', 'data', 'crmDatabaseSnapsho
 // Real-Time Sync Configuration with Master CRM (Strictly scoped to ARIELMC entity)
 const STRICT_COMPANY_CODE = 'ARIELMC';
 const MASTER_CRM_SYNC_URL = process.env.MASTER_CRM_SYNC_URL || 'https://crm.arielmc.com/api/sync/arielmc';
-const SYNC_SECRET = process.env.ARIELMC_SYNC_SECRET || 'arielmc-sovereign-sync-key-2026';
+const SYNC_SECRET = process.env.ARIELMC_SYNC_SECRET || '';
 
 interface CrmDatabasePayload {
   leads: any[];

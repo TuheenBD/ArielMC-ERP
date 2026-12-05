@@ -3641,13 +3641,13 @@ POST /api/crm
                 >
                   <option value="RESEND">Resend API (Dedicated Transactional Engine)</option>
                   <option value="POSTMARK">Postmark (High Deliverability Stream)</option>
-                  <option value="HOSTINGER">Hostinger Business SMTP (arielmc.com)</option>
+                  <option value="ZOHO">Zoho Mail SMTP (@arielmc.com)</option>
                   <option value="GMAIL">Google Workspace / Gmail API (1:1 Direct)</option>
                 </select>
                 <p className="text-[10px] text-slate-400 mt-1">
                   {b2bGateway === 'RESEND' && '⚡ Sub-second delivery with open/click telemetry tracking.'}
                   {b2bGateway === 'POSTMARK' && '🛡️ Isolated IP pool strictly protected against spam filtering.'}
-                  {b2bGateway === 'HOSTINGER' && '🏢 Sends directly authenticated as info@arielmc.com via Hostinger.'}
+                  {(b2bGateway === 'ZOHO' || b2bGateway === 'HOSTINGER') && '🏢 Sends directly authenticated as info@arielmc.com via Zoho Mail (smtp.zoho.com:465).'}
                   {b2bGateway === 'GMAIL' && '✉️ High-touch personal sender inbox for senior executive buy-in.'}
                 </p>
               </div>

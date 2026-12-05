@@ -81,12 +81,19 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // 2. Dispatch Vector: Resend API, Postmark API, Hostinger/Gmail SMTP, or Simulated Sandbox
+    // 2. Dispatch Vector: Resend API, Postmark API, Zoho/Gmail SMTP, or Simulated Sandbox
     let externalMessageId = queueId;
     let dispatchMode: 'RESEND_API' | 'POSTMARK_API' | 'LIVE_SMTP' | 'SIMULATED' = 'SIMULATED';
 
     const resendApiKey = process.env.RESEND_API_KEY;
     const postmarkToken = process.env.POSTMARK_SERVER_TOKEN;
+    const smtpPass =
+      payload.smtpConfig?.pass ||
+      (provider === 'ZOHO' || provider === 'HOSTINGER'
+        ? process.env.ZOHO_SMTP_PASS
+        : provider === 'GMAIL'
+          ? process.env.GMAIL_SMTP_PASS
+          : undefined);
 
     if (provider === 'RESEND' && resendApiKey) {
       // Dispatched via Resend Transactional API
@@ -140,13 +147,23 @@ export async function POST(req: NextRequest) {
       }
       externalMessageId = resData.MessageID || queueId;
       dispatchMode = 'POSTMARK_API';
-    } else if ((provider === 'HOSTINGER' || provider === 'GMAIL') && payload.smtpConfig?.pass) {
-      // Live SMTP Transporter
-      const isHostinger = provider === 'HOSTINGER';
-      const host = payload.smtpConfig.host || (isHostinger ? 'smtp.hostinger.com' : 'smtp.gmail.com');
-      const port = payload.smtpConfig.port || 465;
-      const user = payload.smtpConfig.user || (isHostinger ? 'info@arielmc.com' : 'TuheenBD@gmail.com');
-      const pass = payload.smtpConfig.pass;
+    } else if ((provider === 'ZOHO' || provider === 'HOSTINGER' || provider === 'GMAIL') && smtpPass) {
+      // Live SMTP Transporter (Zoho Mail for @arielmc.com; Gmail for Google Workspace)
+      const isZoho = provider === 'ZOHO' || provider === 'HOSTINGER';
+      const host =
+        payload.smtpConfig?.host ||
+        (isZoho
+          ? process.env.ZOHO_SMTP_HOST || 'smtp.zoho.com'
+          : process.env.GMAIL_SMTP_HOST || 'smtp.gmail.com');
+      const port =
+        payload.smtpConfig?.port ||
+        Number(isZoho ? process.env.ZOHO_SMTP_PORT || 465 : process.env.GMAIL_SMTP_PORT || 465);
+      const user =
+        payload.smtpConfig?.user ||
+        (isZoho
+          ? process.env.ZOHO_SMTP_USER || 'info@arielmc.com'
+          : process.env.GMAIL_SMTP_USER || 'TuheenBD@gmail.com');
+      const pass = smtpPass;
 
       const transporter = nodemailer.createTransport({
         host,
@@ -159,7 +176,7 @@ export async function POST(req: NextRequest) {
       const info = await transporter.sendMail({
         from: `ArielMC Enterprise ERP <${user}>`,
         to,
-        replyTo: 'tuheen@arielmc.com',
+        replyTo: process.env.ERP_REPLY_TO_EMAIL || 'tuheen@arielmc.com',
         subject,
         html,
       });

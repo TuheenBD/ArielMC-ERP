@@ -4,19 +4,28 @@ import { TECH_PACK_JCT_1612, TECH_PACK_BLM_1612 } from './standardTechPacks';
 export const OFFICIAL_COMMUNICATION_CHANNELS: CorporateCommunication = {
   mobileBd: '+8801819273458',
   whatsappIntl: '+8801819273458',
-  emails: ['info@arielmc.com', 'tuheen@arielmc.com', 'TuheenBD@gmail.com', 'ArielMC.BD@gmail.com'],
+  emails: [
+    'info@arielmc.com',
+    'compliance@arielmc.com',
+    'tuheen@arielmc.com',
+    'taosiat@arielmc.com',
+    'razib@arielmc.com',
+    'TuheenBD@gmail.com',
+    'ArielMC.BD@gmail.com',
+  ],
   emailSystems: {
-    hostinger: {
-      provider: 'Hostinger Business Mail',
-      webmailUrl: 'https://mail.hostinger.com',
+    zoho: {
+      provider: 'Zoho Mail (@arielmc.com)',
+      webmailUrl: 'https://mail.zoho.com',
       accounts: {
         general: 'info@arielmc.com',
+        compliance: 'compliance@arielmc.com',
         executive: 'tuheen@arielmc.com',
       },
       serverSettings: {
-        imap: 'imap.hostinger.com:993 (SSL)',
-        smtp: 'smtp.hostinger.com:465 (SSL)',
-        pop: 'pop.hostinger.com:995 (SSL)',
+        imap: 'imap.zoho.com:993 (SSL)',
+        smtp: 'smtp.zoho.com:465 (SSL)',
+        pop: 'pop.zoho.com:995 (SSL)',
       },
     },
     gmail: {

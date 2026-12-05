@@ -71,7 +71,7 @@ Official Communication Channels for Suppliers & Buyers:
    - Microsoft Teams: TuheenBD@msn.com
 
 3. Dual Corporate Email Systems:
-   - Hostinger Business Mail: info@arielmc.com / tuheen@arielmc.com (Webmail: https://mail.hostinger.com)
+   - Zoho Mail (@arielmc.com): info@arielmc.com / compliance@arielmc.com / tuheen@arielmc.com (Webmail: https://mail.zoho.com)
    - Google Workspace / Gmail: TuheenBD@gmail.com / ArielMC.BD@gmail.com (Webmail: https://mail.google.com)
 
 4. Official Social Media & Portals:
@@ -390,22 +390,22 @@ Tel: +880 2410 811 91`;
             </div>
           </div>
 
-          {/* Section 3: Dual Corporate Email Systems (Hostinger & Google Workspace) */}
+          {/* Section 3: Dual Corporate Email Systems (Zoho Mail & Google Workspace) */}
           <div>
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-xs font-bold text-[#1F3A2E] uppercase tracking-wider font-['Montserrat'] flex items-center gap-2">
                 <Mail className="w-4 h-4 text-[#8A6D3B]" />
-                <span>Dual Corporate Email Systems (Hostinger &amp; Gmail)</span>
+                <span>Dual Corporate Email Systems (Zoho Mail &amp; Gmail)</span>
               </h3>
               <div className="flex items-center gap-2 text-[10px] font-mono text-[#6B7269]">
                 <a
-                  href="https://mail.hostinger.com"
+                  href="https://mail.zoho.com"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[#673AB7] font-semibold hover:underline flex items-center gap-1"
                 >
                   <HostingerIcon className="w-3 h-3" />
-                  Hostinger Webmail
+                  Zoho Webmail
                 </a>
                 <span>•</span>
                 <a
@@ -421,7 +421,7 @@ Tel: +880 2410 811 91`;
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Box 1: Hostinger Business Mail System */}
+              {/* Box 1: Zoho Mail Corporate System */}
               <div className="p-4 rounded-xl bg-white border border-[#DDE3DD] shadow-sm space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
@@ -430,13 +430,13 @@ Tel: +880 2410 811 91`;
                     </div>
                     <div>
                       <h4 className="font-bold text-xs font-['Montserrat'] text-[#1A1A1A]">
-                        Hostinger Business Mail
+                        Zoho Mail Corporate Suite
                       </h4>
                       <span className="text-[10px] text-gray-500 font-mono">Domain: @arielmc.com</span>
                     </div>
                   </div>
                   <a
-                    href="https://mail.hostinger.com"
+                    href="https://mail.zoho.com"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="px-2.5 py-1 rounded-lg bg-[#673AB7]/10 hover:bg-[#673AB7]/20 text-[#673AB7] text-[10px] font-mono font-bold flex items-center gap-1 transition-colors"
@@ -495,8 +495,8 @@ Tel: +880 2410 811 91`;
                 </div>
 
                 <div className="text-[10px] font-mono text-[#6B7269] pt-1 border-t border-[#DDE3DD] flex items-center justify-between">
-                  <span>IMAP: imap.hostinger.com:993</span>
-                  <span>SMTP: smtp.hostinger.com:465</span>
+                  <span>IMAP: imap.zoho.com:993</span>
+                  <span>SMTP: smtp.zoho.com:465</span>
                 </div>
               </div>
 
