@@ -51,6 +51,12 @@
 | **IndexNow Protocol Key** | `64a655c9272248979d9be4b2d431155a` | Live at `/64a655c9272248979d9be4b2d431155a.txt` on `www` and `catalog` |
 | **Sitemaps** | `https://www.arielmc.com/sitemap.xml`<br>`https://catalog.arielmc.com/sitemap.xml`<br>`https://energy.arielmc.com/sitemap.xml` | Canonical clean URLs only (zero `.html` links) |
 
+### Configured GA4 Key Events (Deployed 2026-12-08)
+* **`generate_lead`** *(Primary Key Event)*: Fires on verified submission across `/contact` (Quick Inquiry & Detailed RFQ Brief), `/specimen-box` (\$50 Sample Box Order, `value: 50`), and `catalog.arielmc.com` Export Tray (Bespoke PDF Dossier, Sample Dispatch, Formal RFQ).
+* **`add_to_cart`**: Fires when adding any SKU to the Sample Kit (`assets/sample-cart.js`).
+* **`begin_checkout`**: Fires when clicking *Request Sample Kit Proforma* in the Sample Kit drawer.
+* **`whatsapp_click` / `email_click` / `file_download` / `catalog_dossier_export`**: Global delegated click & catalog PDF export telemetry across all website and catalog pages.
+
 ---
 
 ## 3. Infrastructure & DNS Routing Guardrail
