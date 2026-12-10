@@ -1184,6 +1184,8 @@ export default function ArielEnergyCrmPage() {
 
       <IdleWarningBanner
         secondsRemaining={warningSecondsRemaining}
+        operatorEmail={currentUser?.email}
+        operatorName={currentUser?.name}
         onStaySignedIn={staySignedIn}
         onSignOutNow={handleIdleSignOut}
       />

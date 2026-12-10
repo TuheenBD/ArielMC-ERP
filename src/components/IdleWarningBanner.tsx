@@ -2,18 +2,52 @@
 
 import { Clock, LogOut, ShieldCheck } from 'lucide-react';
 
+const KNOWN_DISPLAY_NAMES: Record<string, string> = {
+  tuheen: 'Tuheen',
+  razib: 'Razib',
+  taosiat: 'Taosiat',
+  mahbub: 'Mahbub',
+};
+
+export function resolveOperatorShortName(
+  email?: string | null,
+  fullName?: string | null
+): string | null {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  const localPart = cleanEmail.includes('@') ? cleanEmail.split('@')[0] : '';
+  if (localPart && KNOWN_DISPLAY_NAMES[localPart]) {
+    return KNOWN_DISPLAY_NAMES[localPart];
+  }
+  if (localPart) {
+    const token = localPart.split(/[._-]+/).find(Boolean);
+    if (token) {
+      return token.charAt(0).toUpperCase() + token.slice(1);
+    }
+  }
+  const cleanName = String(fullName || '').trim();
+  if (cleanName) {
+    return cleanName.split(/\s+/)[0] || cleanName;
+  }
+  return null;
+}
+
 interface IdleWarningBannerProps {
   secondsRemaining: number | null;
+  operatorEmail?: string | null;
+  operatorName?: string | null;
   onStaySignedIn: () => void;
   onSignOutNow: () => void;
 }
 
 export function IdleWarningBanner({
   secondsRemaining,
+  operatorEmail,
+  operatorName,
   onStaySignedIn,
   onSignOutNow,
 }: IdleWarningBannerProps) {
   if (secondsRemaining === null || secondsRemaining <= 0) return null;
+  const displayName = resolveOperatorShortName(operatorEmail, operatorName);
 
   return (
     <div
@@ -29,9 +63,15 @@ export function IdleWarningBanner({
           <div>
             <p className="text-xs font-bold text-white">Inactivity Timeout Warning</p>
             <p className="mt-0.5 text-[11px] leading-relaxed text-[#CFE0D5]">
-              Logging out in{' '}
+              {displayName ? (
+                <>
+                  <span className="font-bold text-white">{displayName}</span>, logging out in{' '}
+                </>
+              ) : (
+                'Logging out in '
+              )}
               <span className="font-mono font-bold text-[#C8A96A]">{secondsRemaining}s</span>{' '}
-              due to 15 minutes of inactivity.
+              — Stay signed in?
             </p>
           </div>
           <div className="flex items-center gap-2">

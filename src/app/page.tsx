@@ -1228,6 +1228,8 @@ export default function Home() {
 
       <IdleWarningBanner
         secondsRemaining={warningSecondsRemaining}
+        operatorEmail={currentUser?.email}
+        operatorName={currentUser?.name}
         onStaySignedIn={staySignedIn}
         onSignOutNow={handleSignOut}
       />
