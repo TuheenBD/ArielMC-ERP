@@ -180,6 +180,11 @@ export const AuthWelcomeModal: React.FC<AuthWelcomeModalProps> = ({
       return;
     }
 
+    if (!/^[^@\s]+@arielmc\.com$/i.test(regEmail.trim())) {
+      setErrorMessage('Only @arielmc.com corporate emails are allowed across ArielMC Enterprise Hub.');
+      return;
+    }
+
     if (regPassword !== regConfirmPassword) {
       setErrorMessage('Passwords do not match. Please re-enter.');
       return;
@@ -374,10 +379,32 @@ export const AuthWelcomeModal: React.FC<AuthWelcomeModalProps> = ({
                 )}
               </button>
 
+              <button
+                type="button"
+                onClick={() => {
+                  const portalBase = (
+                    process.env.NEXT_PUBLIC_PORTAL_URL || 'https://portal.arielmc.com'
+                  ).replace(/\/+$/, '');
+                  const currentHref =
+                    typeof window !== 'undefined' ? window.location.href : 'https://erp.arielmc.com/';
+                  const parsed = new URL(currentHref);
+                  const nextUrl =
+                    parsed.pathname === '/login'
+                      ? `${parsed.origin}/`
+                      : parsed.toString();
+                  window.location.href = `${portalBase}/?next=${encodeURIComponent(nextUrl)}`;
+                }}
+                className="w-full py-2.5 rounded-xl bg-[#1F3A2E] text-white hover:bg-[#274839] border border-[#2C5240] font-semibold text-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <ShieldCheck className="w-4 h-4 text-[#C8A96A]" />
+                <span>Continue with ArielMC Portal SSO (@arielmc.com)</span>
+                <ArrowRight className="w-3.5 h-3.5 text-[#C8A96A]" />
+              </button>
+
               <div className="pt-3 border-t border-[#2C5240]/80 text-center">
                 <span className="text-[11px] text-gray-400 flex items-center justify-center gap-1.5 font-medium">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Server-Verified Session &bull; Super Admin Approval Required</span>
+                  <span>Unified @arielmc.com SSO &bull; Super Admin Approval Required</span>
                 </span>
               </div>
             </form>

@@ -5,7 +5,13 @@ import {
   clearOperatorSessionCookie,
 } from './edgeSession';
 
-export type AppId = 'erp' | 'crm' | 'portal' | 'saas';
+import {
+  clearBetterAuthCookies,
+  isAllowedArielmcEmail,
+  verifyNeonSsoFromRequest,
+} from './neonSso';
+
+export type AppId = 'erp' | 'crm' | 'portal' | 'saas' | 'datalab';
 
 export type EnterpriseRole =
   | 'SUPER_ADMIN'
@@ -53,14 +59,14 @@ const NON_ADMIN_ROLES: EnterpriseRole[] = [
   'VIEWER',
 ];
 
-const VALID_APPS: AppId[] = ['erp', 'crm', 'portal', 'saas'];
+const VALID_APPS: AppId[] = ['erp', 'crm', 'portal', 'saas', 'datalab'];
 
 export function getSuperAdminEmails(): string[] {
-  const raw = process.env.SUPERADMIN_EMAILS || 'tuheen@arielmc.com,tuheenbd@gmail.com';
+  const raw = process.env.SUPERADMIN_EMAILS || 'tuheen@arielmc.com';
   return raw
     .split(',')
     .map((e) => e.trim().toLowerCase())
-    .filter(Boolean);
+    .filter((e) => isAllowedArielmcEmail(e));
 }
 
 export function isSuperAdminEmail(email: string | undefined | null): boolean {
@@ -123,6 +129,7 @@ export function clearAuthCookies(response: NextResponse) {
   response.cookies.delete(REFRESH_COOKIE);
   response.cookies.delete(MFA_PENDING_COOKIE);
   clearOperatorSessionCookie(response);
+  clearBetterAuthCookies(response);
 }
 
 function mapProfile(row: any, mfaEnabled: boolean): EnterpriseUser {
@@ -273,6 +280,25 @@ export async function verifySessionFromRequest(
   request: NextRequest,
   appId: AppId
 ): Promise<SessionCheckResult> {
+  const neonSso = await verifyNeonSsoFromRequest(request, appId, getSuperAdminEmails());
+  if (neonSso.hasCookie) {
+    if (neonSso.authenticated) {
+      return {
+        authenticated: true,
+        status: 'APPROVED',
+        user: neonSso.user,
+      };
+    }
+    if (neonSso.status !== 'UNAUTHENTICATED') {
+      return {
+        authenticated: false,
+        status: neonSso.status,
+        user: null,
+        message: neonSso.message,
+      };
+    }
+  }
+
   const opToken = request.cookies.get(OPERATOR_SESSION_COOKIE)?.value || '';
   if (opToken) {
     const opUser = await verifyOperatorSessionToken(opToken);
@@ -703,6 +729,15 @@ export async function registerPendingUser(input: {
       statusCode: 400,
       status: 'INVALID_INPUT',
       error: 'Provide your full name and a valid corporate email address.',
+    };
+  }
+
+  if (!isAllowedArielmcEmail(email)) {
+    return {
+      ok: false,
+      statusCode: 403,
+      status: 'FORBIDDEN',
+      error: 'Only @arielmc.com corporate email addresses are permitted.',
     };
   }
 
