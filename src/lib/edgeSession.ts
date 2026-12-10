@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import type { AppId, EnterpriseRole, EnterpriseUser } from './serverAuth';
 
 export const OPERATOR_SESSION_COOKIE = 'arielmc_operator_session';
-export const OPERATOR_SESSION_TTL_SECONDS = 12 * 60 * 60;
+export const OPERATOR_SESSION_TTL_SECONDS = 15 * 60;
 
 export interface OperatorTokenPayload {
   sub: string;

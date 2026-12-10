@@ -146,10 +146,12 @@ export async function verifyNeonSsoFromRequest(
   }
 
   try {
-    const sql = neon(authDbUrl);
+    const sql = neon(authDbUrl, { fetchOptions: { cache: 'no-store' } });
     const rows = await sql`
       SELECT
+        s.id AS session_id,
         s."expiresAt" AS expires_at,
+        s."updatedAt" AS updated_at,
         u.id AS user_id,
         u.email AS email,
         u.name AS name,
@@ -183,12 +185,23 @@ export async function verifyNeonSsoFromRequest(
 
     const expiresAtMs = new Date(String(row.expires_at)).getTime();
     if (!Number.isFinite(expiresAtMs) || expiresAtMs <= Date.now()) {
+      await sql`DELETE FROM "session" WHERE id = ${String(row.session_id)}`.catch(() => {});
       return {
         hasCookie: true,
         authenticated: false,
         status: 'UNAUTHENTICATED',
-        message: 'Portal SSO session has expired. Sign in at portal.arielmc.com.',
+        message: 'Session expired after 15 minutes of inactivity. Sign in at portal.arielmc.com.',
       };
+    }
+
+    const updatedAtMs = row.updated_at ? new Date(String(row.updated_at)).getTime() : 0;
+    const isPassive = request.headers.get('x-arielmc-passive') === '1';
+    if (!isPassive && (!Number.isFinite(updatedAtMs) || Date.now() - updatedAtMs >= 60_000)) {
+      await sql`
+        UPDATE "session"
+        SET "expiresAt" = NOW() + interval '15 minutes', "updatedAt" = NOW()
+        WHERE id = ${String(row.session_id)}
+      `.catch(() => {});
     }
 
     const email = String(row.email || '').trim().toLowerCase();

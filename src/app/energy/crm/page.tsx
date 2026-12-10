@@ -48,6 +48,7 @@ import QuadPlatformSyncModule from '@/components/crm/QuadPlatformSyncModule';
 import UserProfileModal from '@/components/crm/UserProfileModal';
 import { ThemeSelector, getThemeTokens } from '@/components/crm/ThemeSelector';
 import { getDhakaTimeString } from '@/lib/timeUtils';
+import { useIdleLogout } from '@/lib/useIdleLogout';
 
 import {
   Activity,
@@ -267,6 +268,24 @@ export default function ArielEnergyCrmPage() {
     }, 1000);
     return () => clearInterval(interval);
   }, []);
+
+  const handleIdleSignOut = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch {}
+    setIsAuthVerified(false);
+    window.location.href = '/login';
+  };
+
+  useIdleLogout({
+    enabled: isAuthVerified,
+    onTimeout: handleIdleSignOut,
+    onKeepAlive: async () => {
+      try {
+        await fetch('/api/auth/me?touch=1', { cache: 'no-store' });
+      } catch {}
+    },
+  });
 
   const handleSelectTheme = (newTheme: string) => {
     setTheme(newTheme);

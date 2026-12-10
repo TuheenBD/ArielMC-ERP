@@ -54,6 +54,7 @@ import { UserGuideModal } from '@/components/UserGuideModal';
 import { LiveExchangeRateModal } from '@/components/LiveExchangeRateModal';
 import { GlobalSearchResultsWindow, GlobalSearchResultItem } from '@/components/GlobalSearchResultsWindow';
 import { ArielMcErpSystemBrand } from '@/lib/brand';
+import { useIdleLogout } from '@/lib/useIdleLogout';
 import {
   syncLiveExchangeRates,
   getCachedCurrencies,
@@ -389,6 +390,16 @@ export default function Home() {
     setIsProfileModalOpen(false);
     setIsAuthModalOpen(true);
   };
+
+  useIdleLogout({
+    enabled: isAuthenticated,
+    onTimeout: handleSignOut,
+    onKeepAlive: async () => {
+      try {
+        await fetch('/api/auth/me?touch=1', { cache: 'no-store' });
+      } catch {}
+    },
+  });
 
   // Modals
   const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
