@@ -63,6 +63,14 @@ import {
   ForexSyncPayload,
 } from '@/lib/forexSync';
 import { PhaseRoadmapPreview } from '@/components/PhaseRoadmapPreview';
+import {
+  applyEnterpriseThemeDom,
+  fetchThemePreferenceFromServer,
+  isValidEnterpriseTheme,
+  persistThemePreferenceToServer,
+  readSharedThemeCookie,
+  resolveInitialEnterpriseTheme,
+} from '@/lib/sharedTheme';
 import { initialConsignments, securityBudgetPlan, recentSecurityAudits } from '@/data/initialLogistics';
 import { UserProfile } from '@/types/auth';
 import { INITIAL_USERS, UNASSIGNED_LOCKED_USER } from '@/data/initialUsers';
@@ -216,44 +224,28 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('DASHBOARD');
   const [searchQuery, setSearchQuery] = useState('');
   const [theme, setTheme] = useState<ThemeProfile>('crm-green');
+  const userPickedThemeRef = React.useRef<boolean>(false);
+  const lastServerThemeRef = React.useRef<ThemeProfile | null>(null);
 
   React.useEffect(() => {
     try {
-      const savedTheme = localStorage.getItem('arielmc_erp_theme') as ThemeProfile;
-      const validThemes: ThemeProfile[] = [
-        'crm-green',
-        'royal-blue',
-        'hydrangea',
-        'california-beaches',
-        'mossy-hollow',
-        'ink-wash',
-        'fresh-peach',
-        'stormy-morning'
-      ];
-      if (savedTheme === ('heritage-tan' as any)) {
-        setTheme('crm-green');
-        localStorage.setItem('arielmc_erp_theme', 'crm-green');
-        document.documentElement.setAttribute('data-theme', 'crm-green');
-        document.body.setAttribute('data-theme', 'crm-green');
-      } else if (savedTheme && validThemes.includes(savedTheme)) {
-        setTheme(savedTheme);
-        document.documentElement.setAttribute('data-theme', savedTheme);
-        document.body.setAttribute('data-theme', savedTheme);
-      }
+      const initialTheme = resolveInitialEnterpriseTheme('arielmc_erp_theme') as ThemeProfile;
+      setTheme(initialTheme);
+      applyEnterpriseThemeDom(initialTheme, 'arielmc_erp_theme', {
+        syncCookie: Boolean(readSharedThemeCookie()),
+      });
     } catch {
       // ignore
     }
   }, []);
 
   const handleSelectTheme = (newTheme: ThemeProfile) => {
-    setTheme(newTheme);
-    try {
-      localStorage.setItem('arielmc_erp_theme', newTheme);
-      document.documentElement.setAttribute('data-theme', newTheme);
-      document.body.setAttribute('data-theme', newTheme);
-    } catch {
-      // ignore
-    }
+    const resolved = (isValidEnterpriseTheme(newTheme) ? newTheme : 'crm-green') as ThemeProfile;
+    userPickedThemeRef.current = true;
+    lastServerThemeRef.current = resolved;
+    setTheme(resolved);
+    applyEnterpriseThemeDom(resolved, 'arielmc_erp_theme');
+    void persistThemePreferenceToServer(resolved);
   };
 
   // User Profile & Authentication State (Strictly server-verified; locked by default)
@@ -263,6 +255,37 @@ export default function Home() {
   const [isAuthChecking, setIsAuthChecking] = useState<boolean>(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(true);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+
+  // Cross-platform theme sync when switching tabs/devices
+  React.useEffect(() => {
+    const syncCrossAppTheme = () => {
+      const cookieTheme = readSharedThemeCookie();
+      if (cookieTheme) {
+        setTheme(cookieTheme as ThemeProfile);
+        applyEnterpriseThemeDom(cookieTheme, 'arielmc_erp_theme', { syncCookie: false });
+      }
+      if (isAuthenticated) {
+        void fetchThemePreferenceFromServer().then((serverTheme) => {
+          if (serverTheme && serverTheme !== lastServerThemeRef.current) {
+            lastServerThemeRef.current = serverTheme as ThemeProfile;
+            setTheme(serverTheme as ThemeProfile);
+            applyEnterpriseThemeDom(serverTheme, 'arielmc_erp_theme');
+          }
+        });
+      }
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncCrossAppTheme();
+      }
+    };
+    window.addEventListener('focus', syncCrossAppTheme);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('focus', syncCrossAppTheme);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [isAuthenticated]);
 
   // Station Notifications State
   const [notifications, setNotifications] = useState<ErpNotification[]>(INITIAL_NOTIFICATIONS);
@@ -287,6 +310,13 @@ export default function Home() {
         const data = await res.json();
         if (!cancelled && res.ok && data?.authenticated && data?.user) {
           const u = data.user;
+          if (isValidEnterpriseTheme(u.preferredTheme)) {
+            lastServerThemeRef.current = u.preferredTheme as ThemeProfile;
+            if (!userPickedThemeRef.current) {
+              setTheme(u.preferredTheme as ThemeProfile);
+              applyEnterpriseThemeDom(u.preferredTheme, 'arielmc_erp_theme');
+            }
+          }
           const initials =
             String(u.fullName || u.email || 'AMC')
               .split(' ')

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { INITIAL_SOLAR_LEADS } from '@/data/crmLeads';
 import { SolarLead, LeadStage } from '@/types/crm';
@@ -84,6 +84,14 @@ import {
   User,
   Lock,
 } from 'lucide-react';
+import {
+  applyEnterpriseThemeDom,
+  fetchThemePreferenceFromServer,
+  isValidEnterpriseTheme,
+  persistThemePreferenceToServer,
+  readSharedThemeCookie,
+  resolveInitialEnterpriseTheme,
+} from '@/lib/sharedTheme';
 
 type CrmTab =
   | 'overview'
@@ -227,15 +235,18 @@ export default function ArielEnergyCrmPage() {
 
   // ERP Color Scheme Theme Profile State
   const [theme, setTheme] = useState<string>('crm-green');
+  const userPickedThemeRef = useRef<boolean>(false);
+  const lastServerThemeRef = useRef<string | null>(null);
 
   // Bangladesh Standard Time (BST, UTC+6) Live System Clock Authority
   const [dhakaLiveClock, setDhakaLiveClock] = useState<string>('');
 
   useEffect(() => {
-    const savedTheme = localStorage.getItem('arielmc_erp_theme') || 'crm-green';
-    setTheme(savedTheme);
-    document.documentElement.setAttribute('data-theme', savedTheme);
-    document.body.setAttribute('data-theme', savedTheme);
+    const initialTheme = resolveInitialEnterpriseTheme('arielmc_erp_theme');
+    setTheme(initialTheme);
+    applyEnterpriseThemeDom(initialTheme, 'arielmc_erp_theme', {
+      syncCookie: Boolean(readSharedThemeCookie()),
+    });
 
     // Initialize Dhaka Time on client mount
     setDhakaLiveClock(getDhakaTimeString());
@@ -249,6 +260,13 @@ export default function ArielEnergyCrmPage() {
       .then((data) => {
         if (data?.authenticated && data?.user) {
           const u = data.user;
+          if (isValidEnterpriseTheme(u.preferredTheme)) {
+            lastServerThemeRef.current = u.preferredTheme;
+            if (!userPickedThemeRef.current) {
+              setTheme(u.preferredTheme);
+              applyEnterpriseThemeDom(u.preferredTheme, 'arielmc_erp_theme');
+            }
+          }
           setCurrentUser({
             name: u.fullName || u.email,
             email: u.email,
@@ -308,11 +326,43 @@ export default function ArielEnergyCrmPage() {
   });
 
   const handleSelectTheme = (newTheme: string) => {
-    setTheme(newTheme);
-    localStorage.setItem('arielmc_erp_theme', newTheme);
-    document.documentElement.setAttribute('data-theme', newTheme);
-    document.body.setAttribute('data-theme', newTheme);
+    const resolved = isValidEnterpriseTheme(newTheme) ? newTheme : 'crm-green';
+    userPickedThemeRef.current = true;
+    lastServerThemeRef.current = resolved;
+    setTheme(resolved);
+    applyEnterpriseThemeDom(resolved, 'arielmc_erp_theme');
+    void persistThemePreferenceToServer(resolved);
   };
+
+  useEffect(() => {
+    const syncCrossAppTheme = () => {
+      const cookieTheme = readSharedThemeCookie();
+      if (cookieTheme) {
+        setTheme(cookieTheme);
+        applyEnterpriseThemeDom(cookieTheme, 'arielmc_erp_theme', { syncCookie: false });
+      }
+      if (isAuthVerified) {
+        void fetchThemePreferenceFromServer().then((serverTheme) => {
+          if (serverTheme && serverTheme !== lastServerThemeRef.current) {
+            lastServerThemeRef.current = serverTheme;
+            setTheme(serverTheme);
+            applyEnterpriseThemeDom(serverTheme, 'arielmc_erp_theme');
+          }
+        });
+      }
+    };
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncCrossAppTheme();
+      }
+    };
+    window.addEventListener('focus', syncCrossAppTheme);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.removeEventListener('focus', syncCrossAppTheme);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
+  }, [isAuthVerified]);
 
   useEffect(() => {
     if (!isAuthVerified) return;

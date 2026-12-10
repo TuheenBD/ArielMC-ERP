@@ -167,7 +167,8 @@ export async function verifyNeonSsoFromRequest(
         u."approvedBy" AS approved_by,
         u."approvedAt" AS approved_at,
         u."createdAt" AS created_at,
-        u."twoFactorEnabled" AS two_factor_enabled
+        u."twoFactorEnabled" AS two_factor_enabled,
+        u."preferredTheme" AS preferred_theme
       FROM "session" s
       INNER JOIN "user" u ON u.id = s."userId"
       WHERE s.token = ${sessionToken}
@@ -274,6 +275,7 @@ export async function verifyNeonSsoFromRequest(
       approvedAt: row.approved_at ? String(row.approved_at) : null,
       createdAt: row.created_at ? new Date(String(row.created_at)).toISOString() : undefined,
       mfaEnabled: Boolean(row.two_factor_enabled),
+      preferredTheme: row.preferred_theme ? String(row.preferred_theme) : 'crm-green',
     };
 
     return {

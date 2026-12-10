@@ -42,6 +42,7 @@ export interface EnterpriseUser {
   approvedAt?: string | null;
   createdAt?: string;
   mfaEnabled: boolean;
+  preferredTheme?: string;
 }
 
 export const ACCESS_COOKIE = 'arielmc_access_token';
