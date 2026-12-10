@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
   loginWithPassword,
+  getSuperAdminEmails,
   setAuthCookies,
   setMfaPendingCookie,
   clearAuthCookies,
 } from '@/lib/serverAuth';
+import {
+  loginWithNeonCredential,
+  setNeonBetterAuthCookie,
+} from '@/lib/neonPasswordAuth';
 import {
   signOperatorSessionToken,
   setOperatorSessionCookie,
@@ -33,6 +38,44 @@ export async function POST(request: NextRequest) {
     }
 
     const coreOp = resolveCoreOperator(rawIdentifier);
+    const emailForNeon = coreOp ? coreOp.email : rawIdentifier;
+
+    // 0. Unified Neon Better Auth (@arielmc.com) verification first
+    const neonRes = await loginWithNeonCredential(
+      emailForNeon,
+      password,
+      'erp',
+      getSuperAdminEmails(),
+      request
+    );
+    if (neonRes.handled) {
+      if (neonRes.ok) {
+        const res = NextResponse.json({
+          ok: true,
+          mfaRequired: false,
+          user: neonRes.user,
+        });
+        clearAuthCookies(res);
+        setNeonBetterAuthCookie(res, neonRes.signedCookieValue);
+        await recordPortalAuditEvent(request, {
+          app: 'erp',
+          operator: neonRes.user,
+          action: 'login',
+          target: 'ArielMC ERP',
+        });
+        return res;
+      }
+      if (neonRes.status !== 'INVALID_CREDENTIALS') {
+        const res = NextResponse.json(
+          { ok: false, status: neonRes.status, error: neonRes.error },
+          { status: 403 }
+        );
+        clearAuthCookies(res);
+        return res;
+      }
+      // Fall through only if legacy password matches CORE_OPERATORS / Supabase
+    }
+
     const emailForSupabase = coreOp ? coreOp.email : rawIdentifier;
 
     // 1. Try Supabase Auth + enterprise_profiles first (supports 2FA TOTP & approved dynamic users)
