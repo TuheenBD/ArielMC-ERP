@@ -16,6 +16,8 @@ export type RoofSubstrate =
   | 'Pre-Engineered Steel Truss'
   | 'Curved Arch Metal';
 
+export type OutreachTier = 'Active EPC' | 'Wave-1 Top 100' | 'BD Solar Send-Ready' | 'LinkedIn-Only';
+
 export interface SolarLead {
   id: string;
   factoryName: string;
@@ -53,6 +55,17 @@ export interface SolarLead {
   createdAt: string;
   updatedAt: string;
   notes: string[];
+
+  // Outbound Prospecting & BigQuery Synchronization Metadata
+  outreachTier?: OutreachTier;
+  website?: string;
+  personLinkedinUrl?: string;
+  companyLinkedinUrl?: string;
+  emailStatus?: string;
+  employeesCount?: number;
+  sharedWithBizman?: string;
+  apolloContactId?: string;
+  sourceFile?: string;
 
   // Technical Control Parameters
   technical: {

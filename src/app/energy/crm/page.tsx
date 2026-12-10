@@ -50,6 +50,13 @@ import { ThemeSelector, getThemeTokens } from '@/components/crm/ThemeSelector';
 import { getDhakaTimeString } from '@/lib/timeUtils';
 import { IDLE_TIMEOUT_MS, useIdleLogout } from '@/lib/useIdleLogout';
 import { IdleWarningBanner } from '@/components/IdleWarningBanner';
+import {
+  fetchOutreachSolarLeads,
+  mergeArelLeadCatalog,
+  recordLeadAddition,
+  recordLeadDeletion,
+  recordLeadPatchUpdate,
+} from '@/lib/arelOutreachLeads';
 
 import {
   Activity,
@@ -307,12 +314,30 @@ export default function ArielEnergyCrmPage() {
     document.body.setAttribute('data-theme', newTheme);
   };
 
+  useEffect(() => {
+    if (!isAuthVerified) return;
+    let active = true;
+    fetchOutreachSolarLeads()
+      .then((outreachLeads) => {
+        if (!active) return;
+        setLeads(mergeArelLeadCatalog(INITIAL_SOLAR_LEADS, outreachLeads));
+      })
+      .catch((err) => {
+        console.error('Could not load AREL outreach leads:', err);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isAuthVerified]);
+
   // Update lead stage
   const handleUpdateStage = (leadId: string, newStage: LeadStage) => {
+    const updatedAt = new Date().toISOString().split('T')[0];
+    recordLeadPatchUpdate(leadId, { stage: newStage, updatedAt });
     setLeads((prev) =>
       prev.map((l) =>
         l.id === leadId
-          ? { ...l, stage: newStage, updatedAt: new Date().toISOString().split('T')[0] }
+          ? { ...l, stage: newStage, updatedAt }
           : l
       )
     );
@@ -323,10 +348,12 @@ export default function ArielEnergyCrmPage() {
     leadId: string,
     updatedTech: SolarLead['technical']
   ) => {
+    const updatedAt = new Date().toISOString().split('T')[0];
+    recordLeadPatchUpdate(leadId, { technical: updatedTech, updatedAt });
     setLeads((prev) =>
       prev.map((l) =>
         l.id === leadId
-          ? { ...l, technical: updatedTech, updatedAt: new Date().toISOString().split('T')[0] }
+          ? { ...l, technical: updatedTech, updatedAt }
           : l
       )
     );
@@ -334,7 +361,8 @@ export default function ArielEnergyCrmPage() {
 
   // Add new lead
   const handleAddLead = (newLead: SolarLead) => {
-    setLeads([newLead, ...leads]);
+    recordLeadAddition(newLead);
+    setLeads((prev) => [newLead, ...prev]);
     setActiveLeadForTechId(newLead.id);
   };
 
@@ -352,11 +380,13 @@ export default function ArielEnergyCrmPage() {
 
   // Execute Turnkey EPC Conversion: Quad-Module Provisioning
   const handleConfirmConversion = (payload: ProjectConversionPayload) => {
+    const updatedAt = new Date().toISOString().split('T')[0];
+    recordLeadPatchUpdate(payload.leadId, { stage: 'contract_executed', updatedAt });
     // 1. Update lead stage to contract_executed
     setLeads((prev) =>
       prev.map((l) =>
         l.id === payload.leadId
-          ? { ...l, stage: 'contract_executed' as LeadStage, updatedAt: new Date().toISOString().split('T')[0] }
+          ? { ...l, stage: 'contract_executed' as LeadStage, updatedAt }
           : l
       )
     );
@@ -551,9 +581,13 @@ export default function ArielEnergyCrmPage() {
 
   // Lead CRUD handlers
   const handleEditLead = (updated: SolarLead) => {
-    setLeads((prev) => prev.map((l) => (l.id === updated.id ? updated : l)));
+    const updatedAt = new Date().toISOString().split('T')[0];
+    const nextLead = { ...updated, updatedAt };
+    recordLeadPatchUpdate(updated.id, nextLead);
+    setLeads((prev) => prev.map((l) => (l.id === updated.id ? nextLead : l)));
   };
   const handleDeleteLead = (id: string) => {
+    recordLeadDeletion(id);
     setLeads((prev) => prev.filter((l) => l.id !== id));
   };
 
@@ -707,15 +741,18 @@ export default function ArielEnergyCrmPage() {
   const currentMeta = TAB_METADATA[activeTab];
   const CurrentIcon = currentMeta.icon;
   const tokens = getThemeTokens(theme);
+  const qualifiedPipelineLeads = leads.filter(
+    (l) => !l.outreachTier || l.outreachTier === 'Active EPC' || l.stage !== 'inbound'
+  );
   const headerPipelineCapexCr = (
     (activeTab === 'overview'
       ? arelLeads.reduce((s, l) => s + l.totalProjectCapexBdt, 0)
-      : leads.reduce((s, l) => s + l.projectValueBdt, 0)) / 10000000
+      : qualifiedPipelineLeads.reduce((s, l) => s + l.projectValueBdt, 0)) / 10000000
   ).toFixed(2);
   const headerPipelineMwp = (
     (activeTab === 'overview'
       ? arelLeads.reduce((s, l) => s + l.proposedCapacityKwp, 0)
-      : leads.reduce((s, l) => s + l.estimatedCapacityKwp, 0)) / 1000
+      : qualifiedPipelineLeads.reduce((s, l) => s + l.estimatedCapacityKwp, 0)) / 1000
   ).toFixed(2);
 
   if (!isAuthVerified) {
