@@ -914,6 +914,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Mobile Slide-Over Drawer */}
       {isMobileOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="ArielMC ERP Navigation"
           className="fixed inset-0 z-50 lg:hidden flex bg-black/65 backdrop-blur-xs"
           onClick={onCloseMobile}
         >

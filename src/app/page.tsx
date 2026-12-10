@@ -795,7 +795,7 @@ export default function Home() {
                 key={item.id}
                 type="button"
                 onClick={() => handleSelectTab(item.id)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
                   isAct
                     ? 'bg-[#C8A96A] text-[#1F3A2E] border-[#C8A96A] shadow-xs'
                     : 'bg-white/5 text-slate-200 border-white/15 hover:bg-white/10'
