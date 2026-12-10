@@ -15,6 +15,7 @@ export type NeonSsoCheck =
       status: 'APPROVED';
       user: EnterpriseUser;
       message: string;
+      sessionRemainingSeconds: number;
     }
   | {
       hasCookie: true;
@@ -195,13 +196,17 @@ export async function verifyNeonSsoFromRequest(
     }
 
     const updatedAtMs = row.updated_at ? new Date(String(row.updated_at)).getTime() : 0;
-    const isPassive = request.headers.get('x-arielmc-passive') === '1';
+    const isPassive =
+      request.headers.get('x-arielmc-passive') === '1' ||
+      request.nextUrl.searchParams.get('passive') === '1';
+    let effectiveExpiresAtMs = expiresAtMs;
     if (!isPassive && (!Number.isFinite(updatedAtMs) || Date.now() - updatedAtMs >= 60_000)) {
       await sql`
         UPDATE "session"
         SET "expiresAt" = NOW() + interval '15 minutes', "updatedAt" = NOW()
         WHERE id = ${String(row.session_id)}
       `.catch(() => {});
+      effectiveExpiresAtMs = Date.now() + 15 * 60 * 1000;
     }
 
     const email = String(row.email || '').trim().toLowerCase();
@@ -277,6 +282,7 @@ export async function verifyNeonSsoFromRequest(
       status: 'APPROVED',
       user,
       message: 'Verified via ArielMC Portal Better Auth SSO.',
+      sessionRemainingSeconds: Math.max(0, Math.floor((effectiveExpiresAtMs - Date.now()) / 1000)),
     };
   } catch (err) {
     console.error('[neonSso] verification failed:', err);

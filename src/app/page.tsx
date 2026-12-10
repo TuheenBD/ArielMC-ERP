@@ -54,7 +54,8 @@ import { UserGuideModal } from '@/components/UserGuideModal';
 import { LiveExchangeRateModal } from '@/components/LiveExchangeRateModal';
 import { GlobalSearchResultsWindow, GlobalSearchResultItem } from '@/components/GlobalSearchResultsWindow';
 import { ArielMcErpSystemBrand } from '@/lib/brand';
-import { useIdleLogout } from '@/lib/useIdleLogout';
+import { IDLE_TIMEOUT_MS, useIdleLogout } from '@/lib/useIdleLogout';
+import { IdleWarningBanner } from '@/components/IdleWarningBanner';
 import {
   syncLiveExchangeRates,
   getCachedCurrencies,
@@ -391,13 +392,25 @@ export default function Home() {
     setIsAuthModalOpen(true);
   };
 
-  useIdleLogout({
+  const { warningSecondsRemaining, staySignedIn } = useIdleLogout({
     enabled: isAuthenticated,
     onTimeout: handleSignOut,
     onKeepAlive: async () => {
       try {
         await fetch('/api/auth/me?touch=1', { cache: 'no-store' });
       } catch {}
+    },
+    onCheckServerRemainingMs: async () => {
+      try {
+        const res = await fetch('/api/auth/me?passive=1', { cache: 'no-store' });
+        const data = await res.json();
+        if (!data?.authenticated) return null;
+        return typeof data.sessionRemainingSeconds === 'number'
+          ? data.sessionRemainingSeconds * 1000
+          : IDLE_TIMEOUT_MS;
+      } catch {
+        return IDLE_TIMEOUT_MS;
+      }
     },
   });
 
@@ -1212,6 +1225,12 @@ export default function Home() {
           </button>
         </div>
       )}
+
+      <IdleWarningBanner
+        secondsRemaining={warningSecondsRemaining}
+        onStaySignedIn={staySignedIn}
+        onSignOutNow={handleSignOut}
+      />
     </div>
   );
 }

@@ -48,7 +48,8 @@ import QuadPlatformSyncModule from '@/components/crm/QuadPlatformSyncModule';
 import UserProfileModal from '@/components/crm/UserProfileModal';
 import { ThemeSelector, getThemeTokens } from '@/components/crm/ThemeSelector';
 import { getDhakaTimeString } from '@/lib/timeUtils';
-import { useIdleLogout } from '@/lib/useIdleLogout';
+import { IDLE_TIMEOUT_MS, useIdleLogout } from '@/lib/useIdleLogout';
+import { IdleWarningBanner } from '@/components/IdleWarningBanner';
 
 import {
   Activity,
@@ -277,13 +278,25 @@ export default function ArielEnergyCrmPage() {
     window.location.href = '/login';
   };
 
-  useIdleLogout({
+  const { warningSecondsRemaining, staySignedIn } = useIdleLogout({
     enabled: isAuthVerified,
     onTimeout: handleIdleSignOut,
     onKeepAlive: async () => {
       try {
         await fetch('/api/auth/me?touch=1', { cache: 'no-store' });
       } catch {}
+    },
+    onCheckServerRemainingMs: async () => {
+      try {
+        const res = await fetch('/api/auth/me?passive=1', { cache: 'no-store' });
+        const data = await res.json();
+        if (!data?.authenticated) return null;
+        return typeof data.sessionRemainingSeconds === 'number'
+          ? data.sessionRemainingSeconds * 1000
+          : IDLE_TIMEOUT_MS;
+      } catch {
+        return IDLE_TIMEOUT_MS;
+      }
     },
   });
 
@@ -1167,6 +1180,12 @@ export default function ArielEnergyCrmPage() {
         isOpen={isProfileModalOpen}
         onClose={() => setIsProfileModalOpen(false)}
         currentUser={currentUser}
+      />
+
+      <IdleWarningBanner
+        secondsRemaining={warningSecondsRemaining}
+        onStaySignedIn={staySignedIn}
+        onSignOutNow={handleIdleSignOut}
       />
     </div>
   );

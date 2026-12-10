@@ -30,20 +30,13 @@ export async function GET(request: NextRequest) {
     return res;
   }
 
-  const res = NextResponse.json({
-    ok: true,
-    authenticated: true,
-    status: check.status,
-    user: check.user,
-  });
-  if (check.refreshedTokens) {
-    setAuthCookies(res, check.refreshedTokens);
-  }
+  let sessionRemainingSeconds = check.sessionRemainingSeconds;
+  let newOpToken: string | null = null;
   if (
     request.nextUrl.searchParams.get('touch') === '1' &&
     request.cookies.get(OPERATOR_SESSION_COOKIE)?.value
   ) {
-    const token = await signOperatorSessionToken({
+    newOpToken = await signOperatorSessionToken({
       sub: check.user.id,
       email: check.user.email,
       fullName: check.user.fullName,
@@ -53,7 +46,20 @@ export async function GET(request: NextRequest) {
       allowedApps: check.user.allowedApps,
       entityAccess: check.user.entityAccess,
     });
-    setOperatorSessionCookie(res, token);
+    sessionRemainingSeconds = 15 * 60;
+  }
+  const res = NextResponse.json({
+    ok: true,
+    authenticated: true,
+    status: check.status,
+    user: check.user,
+    sessionRemainingSeconds,
+  });
+  if (check.refreshedTokens) {
+    setAuthCookies(res, check.refreshedTokens);
+  }
+  if (newOpToken) {
+    setOperatorSessionCookie(res, newOpToken);
   }
   return res;
 }

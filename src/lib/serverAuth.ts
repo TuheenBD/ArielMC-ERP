@@ -261,6 +261,7 @@ export type SessionCheckResult =
       status: 'APPROVED';
       user: EnterpriseUser;
       refreshedTokens?: { access_token: string; refresh_token: string };
+      sessionRemainingSeconds?: number;
     }
   | {
       authenticated: false;
@@ -287,6 +288,7 @@ export async function verifySessionFromRequest(
         authenticated: true,
         status: 'APPROVED',
         user: neonSso.user,
+        sessionRemainingSeconds: neonSso.sessionRemainingSeconds,
       };
     }
     if (neonSso.status !== 'UNAUTHENTICATED') {
@@ -304,10 +306,16 @@ export async function verifySessionFromRequest(
     const opUser = await verifyOperatorSessionToken(opToken);
     if (opUser) {
       if (opUser.role === 'SUPER_ADMIN' || opUser.allowedApps.includes(appId)) {
+        const expPayload = decodeJwtPayload(`hdr.${opToken}`);
+        const remainingSeconds =
+          typeof expPayload?.exp === 'number'
+            ? Math.max(0, Math.floor((expPayload.exp - Date.now()) / 1000))
+            : undefined;
         return {
           authenticated: true,
           status: 'APPROVED',
           user: opUser,
+          sessionRemainingSeconds: remainingSeconds,
         };
       }
       return {
