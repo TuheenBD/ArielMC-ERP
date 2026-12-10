@@ -108,6 +108,10 @@ import {
   Repeat,
   Star,
   X,
+  Menu,
+  LayoutDashboard,
+  ShoppingCart,
+  Landmark,
 } from 'lucide-react';
 
 export default function Home() {
@@ -665,6 +669,7 @@ export default function Home() {
   };
 
   // Quick Stats
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const totalSkus = products.length;
   const totalLeads = crmLeads.length;
   const totalFactories = factories.length;
@@ -705,7 +710,7 @@ export default function Home() {
     <div 
       id="arielmc-erp-root" 
       data-theme={theme} 
-      className={`flex h-screen w-screen overflow-hidden ${workspaceBg} text-[#1A1A1A] selection:bg-[#C9A86A] selection:text-[#1F3A2E] transition-colors`}
+      className={`flex min-h-screen lg:h-screen w-full overflow-x-hidden lg:overflow-hidden ${workspaceBg} text-[#1A1A1A] selection:bg-[#C9A86A] selection:text-[#1F3A2E] transition-colors`}
     >
       {/* Sidebar Navigation */}
       <Sidebar
@@ -715,10 +720,12 @@ export default function Home() {
         companies={companies}
         onSelectEntity={setActiveEntityCode}
         theme={theme}
+        isMobileOpen={mobileDrawerOpen}
+        onCloseMobile={() => setMobileDrawerOpen(false)}
       />
 
       {/* Main Content Pane */}
-      <div className="flex-1 flex flex-col h-screen min-w-0 overflow-hidden bg-[#FAF9F5]">
+      <div className="flex-1 flex flex-col min-h-screen lg:h-screen min-w-0 overflow-x-hidden lg:overflow-hidden bg-[#FAF9F5]">
         {/* Global Header (Permanently pinned at top) */}
         <Header
           companies={companies}
@@ -764,10 +771,44 @@ export default function Home() {
           onSelectFavorite={handleSelectFavorite}
           onOpenNotifications={() => setIsNotificationCenterOpen(true)}
           unreadNotificationsCount={notifications.filter((n) => !n.read).length}
+          onOpenMobileMenu={() => setMobileDrawerOpen(true)}
         />
 
+        {/* Mobile Wrapped Module Pill Bar (< lg, 2-3 lines, zero horizontal scroll) */}
+        <div className="lg:hidden bg-[#162B22] border-b border-[#2C5240] px-3 py-2 flex flex-wrap items-center gap-1.5">
+          {(
+            [
+              { id: 'DASHBOARD', label: 'Overview' },
+              { id: 'PRODUCTS', label: 'Products' },
+              { id: 'FACTORIES', label: 'Factories' },
+              { id: 'RND', label: 'Samples' },
+              { id: 'SALES', label: 'Sales / CRM' },
+              { id: 'ORDERS', label: 'Orders' },
+              { id: 'INVENTORY', label: 'Inventory' },
+              { id: 'LOGISTICS', label: 'Logistics' },
+              { id: 'FINANCE', label: 'Finance' },
+            ] as { id: ActiveTab; label: string }[]
+          ).map((item) => {
+            const isAct = activeTab === item.id || (item.id === 'SALES' && activeTab === 'BUYERS');
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelectTab(item.id)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                  isAct
+                    ? 'bg-[#C8A96A] text-[#1F3A2E] border-[#C8A96A] shadow-xs'
+                    : 'bg-white/5 text-slate-200 border-white/15 hover:bg-white/10'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
+
         {/* Dashboard Workspace (Independent Smooth Scroll) */}
-        <main className="flex-1 overflow-y-auto p-6 lg:p-8 space-y-6 max-w-7xl mx-auto w-full">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-6 lg:p-8 pb-24 lg:pb-8 space-y-4 sm:space-y-6 max-w-7xl mx-auto w-full">
           {/* Universal Page Header Context Bar with 1-Click "Add to Fav" / "Favorited" Action */}
           <div className="flex items-center justify-between p-3 sm:px-4 sm:py-2.5 rounded-xl bg-white border border-[#DDE3DD] shadow-xs select-none">
             <div className="flex items-center gap-3 min-w-0">
@@ -1263,6 +1304,47 @@ export default function Home() {
         onStaySignedIn={staySignedIn}
         onSignOutNow={handleSignOut}
       />
+
+      {/* Mobile Fixed 5-Button Bottom Navigation Dock (< lg) */}
+      <nav
+        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[#12231B]/95 backdrop-blur-md border-t border-[#2C5240] shadow-2xl"
+        style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      >
+        <div className="grid grid-cols-5 px-1 py-1">
+          {(
+            [
+              { id: 'DASHBOARD' as ActiveTab, label: 'Home', icon: LayoutDashboard },
+              { id: 'PRODUCTS' as ActiveTab, label: 'Products', icon: Package },
+              { id: 'ORDERS' as ActiveTab, label: 'Orders', icon: ShoppingCart },
+              { id: 'FINANCE' as ActiveTab, label: 'Finance', icon: Landmark },
+            ]
+          ).map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleSelectTab(item.id)}
+                className={`min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition cursor-pointer ${
+                  active ? 'text-[#C8A96A]' : 'text-slate-300 hover:text-white'
+                }`}
+              >
+                <Icon className="w-4 h-4" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => setMobileDrawerOpen(true)}
+            className="min-h-[48px] rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold text-slate-300 hover:text-white transition cursor-pointer"
+          >
+            <Menu className="w-4 h-4" />
+            <span>Menu</span>
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }

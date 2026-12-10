@@ -32,7 +32,8 @@ import {
   ChevronDown,
   Globe2,
   Check,
-  TrendingUp
+  TrendingUp,
+  X,
 } from 'lucide-react';
 import {
   LinkedinIcon as Linkedin,
@@ -84,6 +85,8 @@ interface SidebarProps {
   companies?: CompanyEntity[];
   onSelectEntity?: (code: EntityCode) => void;
   theme?: ThemeProfile;
+  isMobileOpen?: boolean;
+  onCloseMobile?: () => void;
 }
 
 const getStationBrandName = (code: EntityCode) => {
@@ -112,6 +115,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   companies = [],
   onSelectEntity,
   theme = 'crm-green',
+  isMobileOpen = false,
+  onCloseMobile,
 }) => {
   const [isChannelsModalOpen, setIsChannelsModalOpen] = useState(false);
   const [isStationMenuOpen, setIsStationMenuOpen] = useState(false);
@@ -446,42 +451,64 @@ export const Sidebar: React.FC<SidebarProps> = ({
     ? 'border-[#2E3C4A]'
     : 'border-[#2C5240]';
 
-  return (
-    <aside className={`w-72 ${containerBg} flex flex-col justify-between h-screen sticky top-0 select-none shadow-xl transition-colors text-left`}>
+  const handleNavClick = (tab: ActiveTab) => {
+    onSelectTab(tab);
+    onCloseMobile?.();
+  };
+
+  const renderAsideContent = (isDrawer: boolean) => (
+    <aside
+      className={`${
+        isDrawer ? 'w-[84vw] max-w-[300px] h-full overflow-y-auto' : 'w-72 h-screen sticky top-0'
+      } ${containerBg} flex flex-col justify-between select-none shadow-xl transition-colors text-left`}
+      style={isDrawer ? { paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' } : undefined}
+    >
       {/* Top Branding */}
       <div className="text-left">
         <div className={`p-3.5 ${headerBg} text-left`}>
-          {/* Executive Official ArielMC Logo Card */}
-          <div
-            onClick={() => onSelectTab('DASHBOARD')}
-            className="group cursor-pointer bg-white/95 hover:bg-white rounded-xl p-2.5 shadow-md border border-[#C8A96A]/60 flex items-center justify-between gap-2.5 transition-all hover:shadow-lg hover:border-[#C8A96A] text-left"
-            title="ArielMC Global Sourcing & Supply Chain ERP — Go to Executive Dashboard"
-          >
-            <div className="flex items-center gap-2.5 min-w-0 text-left">
-              <div className="relative w-11 h-11 rounded-2xl overflow-hidden shrink-0 flex items-center justify-center p-0.5 bg-white shadow-md border border-[#C8A96A]/60">
-                <Image
-                  src="/images/ArielMC_ERP_Icon.png"
-                  alt="ArielMC ERP Software Icon"
-                  width={44}
-                  height={44}
-                  className="object-contain w-full h-full group-hover:scale-105 transition-transform"
-                  priority
-                />
-              </div>
-              <div className="min-w-0 text-left">
-                <div className="flex items-center gap-1.5 text-left">
-                  <span className="font-heading font-black text-[#003177] text-base tracking-tight leading-none group-hover:text-[#0A2540] transition-colors text-left flex items-baseline">
-                    ArielMC<sup className="text-[0.6em] font-bold text-[#003177] ml-[1px]">™</sup>
-                  </span>
-                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#1F3A2E] text-[#C8A96A] font-mono font-bold tracking-wider shrink-0 text-left">
-                    ERP
-                  </span>
+          <div className="flex items-center justify-between gap-2">
+            {/* Executive Official ArielMC Logo Card */}
+            <div
+              onClick={() => handleNavClick('DASHBOARD')}
+              className="flex-1 min-w-0 group cursor-pointer bg-white/95 hover:bg-white rounded-xl p-2.5 shadow-md border border-[#C8A96A]/60 flex items-center justify-between gap-2.5 transition-all hover:shadow-lg hover:border-[#C8A96A] text-left"
+              title="ArielMC Global Sourcing & Supply Chain ERP — Go to Executive Dashboard"
+            >
+              <div className="flex items-center gap-2.5 min-w-0 text-left">
+                <div className="relative w-10 h-10 rounded-xl overflow-hidden shrink-0 flex items-center justify-center p-0.5 bg-white shadow-md border border-[#C8A96A]/60">
+                  <Image
+                    src="/images/ArielMC_ERP_Icon.png"
+                    alt="ArielMC ERP Software Icon"
+                    width={40}
+                    height={40}
+                    className="object-contain w-full h-full group-hover:scale-105 transition-transform"
+                    priority
+                  />
                 </div>
-                <p className="text-[8.5px] font-bold text-slate-800 truncate mt-1 leading-tight text-left">
-                  Enterprise Resource Planning System
-                </p>
+                <div className="min-w-0 text-left">
+                  <div className="flex items-center gap-1.5 text-left">
+                    <span className="font-heading font-black text-[#003177] text-base tracking-tight leading-none group-hover:text-[#0A2540] transition-colors text-left flex items-baseline">
+                      ArielMC<sup className="text-[0.6em] font-bold text-[#003177] ml-[1px]">™</sup>
+                    </span>
+                    <span className="text-[9px] px-1.5 py-0.5 rounded bg-[#1F3A2E] text-[#C8A96A] font-mono font-bold tracking-wider shrink-0 text-left">
+                      ERP
+                    </span>
+                  </div>
+                  <p className="text-[8.5px] font-bold text-slate-800 truncate mt-1 leading-tight text-left">
+                    Enterprise Resource Planning System
+                  </p>
+                </div>
               </div>
             </div>
+            {isDrawer && (
+              <button
+                type="button"
+                onClick={onCloseMobile}
+                aria-label="Close ERP menu"
+                className="p-2 rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 shrink-0 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            )}
           </div>
 
           {/* Active Operating Entity Bar & Station Switcher Dropdown */}
@@ -657,8 +684,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     <button
                       key={item.id}
                       id={`nav-${item.id.toLowerCase()}`}
-                      onClick={() => onSelectTab(item.id)}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all text-left ${buttonClass}`}
+                      onClick={() => handleNavClick(item.id)}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium transition-all text-left cursor-pointer ${buttonClass}`}
                     >
                       <Icon className={`w-4 h-4 ${iconClass} shrink-0`} />
                       <span className="text-left truncate">{item.label}</span>
@@ -877,5 +904,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
         onClose={() => setIsChannelsModalOpen(false)}
       />
     </aside>
+  );
+
+  return (
+    <>
+      {/* Desktop Sidebar */}
+      <div className="hidden lg:flex shrink-0">{renderAsideContent(false)}</div>
+
+      {/* Mobile Slide-Over Drawer */}
+      {isMobileOpen && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden flex bg-black/65 backdrop-blur-xs"
+          onClick={onCloseMobile}
+        >
+          <div onClick={(e) => e.stopPropagation()} className="h-full">
+            {renderAsideContent(true)}
+          </div>
+        </div>
+      )}
+    </>
   );
 };

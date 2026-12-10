@@ -19,6 +19,7 @@ import {
   X,
   Star,
   Sun,
+  Menu,
 } from 'lucide-react';
 import { UserProfile } from '@/types/auth';
 import { ALL_PAGE_DEFINITIONS } from '@/lib/favoritesManager';
@@ -59,6 +60,7 @@ interface HeaderProps {
   onSelectFavorite?: (id: FavoriteKey) => void;
   onOpenNotifications?: () => void;
   unreadNotificationsCount?: number;
+  onOpenMobileMenu?: () => void;
 }
 
 const getStationBrandName = (code: EntityCode) => {
@@ -115,6 +117,7 @@ export const Header: React.FC<HeaderProps> = ({
   onSelectFavorite,
   onOpenNotifications,
   unreadNotificationsCount = 0,
+  onOpenMobileMenu,
 }) => {
   const [isThemeMenuOpen, setIsThemeMenuOpen] = useState(false);
   const themeMenuRef = useRef<HTMLDivElement>(null);
@@ -345,15 +348,28 @@ export const Header: React.FC<HeaderProps> = ({
     : 'text-[#CFE0D5]';
 
   return (
-    <header className={`sticky top-0 z-30 ${headerBg} px-6 py-2.5 transition-colors shadow-md`}>
+    <header
+      className={`sticky top-0 z-30 ${headerBg} px-3 sm:px-6 pb-2.5 transition-colors shadow-md`}
+      style={{ paddingTop: 'calc(env(safe-area-inset-top) + 0.6rem)' }}
+    >
       {/* ========================================================
           LINE 1: Corporate Context Controls & Quick Action Tools
           All uniform h-9 buttons with ample breathing room
           ======================================================== */}
-      <div className="w-full flex items-center justify-between gap-2.5 sm:gap-4 pb-2.5 border-b border-white/10">
+      <div className="w-full flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
         
-        {/* Left Side: Currency Selector & Conversion FX Feed */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Left Side: Mobile Menu, Currency Selector & Conversion FX Feed */}
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+          {onOpenMobileMenu && (
+            <button
+              type="button"
+              onClick={onOpenMobileMenu}
+              aria-label="Open ERP Navigation Menu"
+              className="lg:hidden h-9 w-9 flex items-center justify-center rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 shrink-0 cursor-pointer"
+            >
+              <Menu className="w-4 h-4 text-[#C8A96A]" />
+            </button>
+          )}
           {/* Display Currency Switcher */}
           <div className="relative shrink-0">
             <select
@@ -393,7 +409,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }
               }
             }}
-            className={`flex items-center gap-2.5 h-9 px-3.5 rounded-lg border text-xs shrink-0 cursor-pointer transition-all hover:border-[#C8A96A]/60 select-none ${tickerBg}`}
+            className={`hidden md:flex items-center gap-2.5 h-9 px-3.5 rounded-lg border text-xs shrink-0 cursor-pointer transition-all hover:border-[#C8A96A]/60 select-none ${tickerBg}`}
             title="Live Currency Conversion Rates & Bangladesh Bank FX Feed (USD, BDT, GBP, EUR, AUD). Click to view full statutory rate matrix."
           >
             <div className={`flex items-center gap-1.5 font-medium ${tickerText}`}>
@@ -427,15 +443,15 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Right Side: Operational Tools (Buyers, Suppliers, Comm Hub, Database, AI, Utilities) */}
-        <div className="flex items-center gap-2 shrink-0">
+        {/* Right Side: Operational Tools (Comm Hub, Database, Energy, AI, Utilities) */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto">
           {/* Communication Hub Tab Button (Line 1) */}
           {onSelectTab && (
             <button
               id="header-comm-hub-tab-btn"
               type="button"
               onClick={() => onSelectTab('COMMUNICATIONS')}
-              className={`h-9 flex items-center gap-1.5 px-3 rounded-lg border text-xs font-semibold transition-all shadow-xs cursor-pointer select-none shrink-0 whitespace-nowrap ${
+              className={`h-9 flex items-center gap-1.5 px-2.5 sm:px-3 rounded-lg border text-xs font-semibold transition-all shadow-xs cursor-pointer select-none shrink-0 whitespace-nowrap ${
                 activeTab === 'COMMUNICATIONS'
                   ? 'bg-[#C8A96A] text-[#1F3A2E] border-[#C8A96A] shadow-md ring-1 ring-[#C8A96A]/30 font-bold'
                   : toolBtn
@@ -446,9 +462,9 @@ export const Header: React.FC<HeaderProps> = ({
                 <Video className={`w-3.5 h-3.5 ${activeTab === 'COMMUNICATIONS' ? 'text-[#1F3A2E]' : 'text-[#C8A96A]'}`} />
                 <span className="absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
               </div>
-              <span className="font-heading tracking-wide">Comm Hub</span>
+              <span className="hidden sm:inline font-heading tracking-wide">Comm Hub</span>
               <span
-                className={`text-[9px] font-mono px-1 py-0.2 rounded font-bold ${
+                className={`hidden md:inline text-[9px] font-mono px-1 py-0.2 rounded font-bold ${
                   activeTab === 'COMMUNICATIONS'
                     ? 'bg-[#1F3A2E] text-white'
                     : 'bg-[#C8A96A]/20 text-[#C8A96A] border border-[#C8A96A]/40'
@@ -465,31 +481,31 @@ export const Header: React.FC<HeaderProps> = ({
               id="header-database-settings-btn"
               type="button"
               onClick={onOpenDatabaseSettings}
-              className={`${toolBtn} shrink-0 whitespace-nowrap`}
+              className={`${toolBtn} px-2.5 sm:px-3 shrink-0 whitespace-nowrap`}
               title="ArielMC ERP PostgreSQL Database & Persistent Storage Center (Supabase)"
             >
               <div className="relative flex items-center">
                 <Database className="w-3.5 h-3.5 text-[#C8A96A]" />
                 <span className={`absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full ${isDatabaseConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'}`} />
               </div>
-              <span>Database</span>
+              <span className="hidden sm:inline">Database</span>
             </button>
           )}
 
           {/* Ariel Renewable Energy Portal Link */}
           <a
             id="header-ariel-solar-btn"
-            href="https://energy.arielmc.com"
+            href="https://energy.arielmc.com/crm"
             target="_blank"
             rel="noopener noreferrer"
-            className={`${toolBtn} shrink-0 whitespace-nowrap text-emerald-300 border-emerald-600/40 hover:border-emerald-400`}
-            title="Ariel Renewable Energy Limited — Sovereign Green Infrastructure & Decarbonization Portal (energy.arielmc.com)"
+            className={`hidden sm:flex ${toolBtn} shrink-0 whitespace-nowrap text-emerald-300 border-emerald-600/40 hover:border-emerald-400`}
+            title="Ariel Renewable Energy Limited — SaaS Cockpit (energy.arielmc.com/crm)"
           >
             <div className="relative flex items-center">
               <Sun className="w-3.5 h-3.5 text-amber-400" />
               <span className="absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
             </div>
-            <span>Ariel Energy</span>
+            <span className="hidden lg:inline">Ariel Energy</span>
           </a>
 
           {/* AREL-CRM Enterprise Hub */}
@@ -503,27 +519,26 @@ export const Header: React.FC<HeaderProps> = ({
             <span>AREL-CRM</span>
           </a>
 
-          {/* ArielMC AI Copilot Button (Compact & Sleek) */}
+          {/* ArielMC AI Copilot Button (Icon-Only + Hover Tooltip "ArielMC AI") */}
           {onOpenArielAi && (
             <button
               id="header-arielmc-ai-btn"
               type="button"
               onClick={onOpenArielAi}
-              className={`h-9 flex items-center gap-2 px-3 rounded-lg border text-xs font-semibold transition-all shadow-xs cursor-pointer shrink-0 whitespace-nowrap select-none ${
+              aria-label="ArielMC AI"
+              className={`h-9 w-9 sm:w-auto flex items-center justify-center gap-2 px-2 sm:px-3 rounded-lg border text-xs font-semibold transition-all shadow-xs cursor-pointer shrink-0 whitespace-nowrap select-none ${
                 isArielAiOpen
                   ? 'bg-gradient-to-r from-[#C8A96A] to-[#E5C992] text-[#1F3A2E] border-[#C8A96A] shadow-md ring-2 ring-[#C8A96A]/40 font-bold'
                   : toolBtn
               }`}
-              title="ArielMC AI / Online Assistant - Autonomous Operations Copilot"
+              title="ArielMC AI"
             >
               <div className="relative flex items-center">
                 <Bot className={`w-4 h-4 ${isArielAiOpen ? 'text-[#1F3A2E]' : 'text-[#C8A96A]'}`} />
                 <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-400 border border-black/30 animate-pulse" />
               </div>
-              <div className="flex items-center gap-1.5 leading-none">
+              <div className="hidden xl:flex items-center gap-1.5 leading-none">
                 <span className="font-heading font-bold text-xs tracking-tight">ArielMC AI</span>
-                <span className="hidden 2xl:inline text-white/40 text-[10px]">/</span>
-                <span className={`text-[10px] font-medium hidden 2xl:inline ${isArielAiOpen ? 'text-[#1F3A2E]' : 'text-emerald-400'}`}>Online Assistant</span>
               </div>
             </button>
           )}
@@ -534,7 +549,7 @@ export const Header: React.FC<HeaderProps> = ({
               id="header-utilities-btn"
               type="button"
               onClick={() => onSelectTab('UTILITIES')}
-              className={`h-9 flex items-center gap-1.5 px-3 rounded-lg border text-xs font-semibold transition-all shadow-xs cursor-pointer shrink-0 whitespace-nowrap select-none ${
+              className={`h-9 flex items-center gap-1.5 px-2.5 sm:px-3 rounded-lg border text-xs font-semibold transition-all shadow-xs cursor-pointer shrink-0 whitespace-nowrap select-none ${
                 activeTab === 'UTILITIES'
                   ? 'bg-[#C8A96A] text-[#1F3A2E] border-[#C8A96A] font-bold shadow-md'
                   : toolBtn
@@ -542,8 +557,8 @@ export const Header: React.FC<HeaderProps> = ({
               title="Office & Enterprise Utilities (Calculator, Note Pad, To Do / Calendar, Messages, Contacts, Wallet, Maps, Translator)"
             >
               <Wrench className="w-3.5 h-3.5 text-[#C8A96A]" />
-              <span>Utilities</span>
-              <span className={`px-1.5 py-0.2 rounded text-[9px] font-mono font-bold ${
+              <span className="hidden md:inline">Utilities</span>
+              <span className={`hidden sm:inline px-1.5 py-0.2 rounded text-[9px] font-mono font-bold ${
                 activeTab === 'UTILITIES' ? 'bg-[#1F3A2E] text-[#C8A96A]' : 'bg-slate-800 text-slate-300'
               }`}>
                 8
@@ -556,10 +571,10 @@ export const Header: React.FC<HeaderProps> = ({
       {/* ========================================================
           LINE 2: Left (Theme, Favorite Pages) & Right (Search, Notifications, Profile)
           ======================================================== */}
-      <div className="w-full flex items-center justify-between gap-2.5 sm:gap-4 pt-2.5">
+      <div className="w-full flex flex-wrap items-center justify-between gap-2 pt-2">
         
         {/* Left Side: Theme Selector & Favorite Pages */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Color Scheme Dropdown (Line 2) */}
           <div className="relative" ref={themeMenuRef}>
             <button
@@ -979,9 +994,9 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Right Side: Global Search Bar, Notifications Bell & Executive Profile */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 ml-auto">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 flex-1 sm:flex-initial min-w-0 justify-end ml-auto">
           {/* Search Bar - Positioned just before Notification & Profile */}
-          <div className="relative w-44 sm:w-52 md:w-64 lg:w-72 xl:w-80">
+          <div className="relative flex-1 min-w-[110px] max-w-[200px] sm:max-w-none sm:w-52 md:w-64 lg:w-72 xl:w-80">
             <Search className={`absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 pointer-events-none ${searchIconColor}`} />
             <input
               id="global-erp-search"

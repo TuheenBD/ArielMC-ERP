@@ -1,5 +1,11 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
   title: "ArielMC™ Enterprise Resource Planning System | Global Sourcing & Supply Chain",
@@ -45,7 +51,7 @@ export default function RootLayout({
       </head>
       <body
         suppressHydrationWarning
-        className="h-full overflow-hidden flex flex-col bg-[#FAF9F5] text-[#1A1A1A] antialiased selection:bg-[#C9A86A] selection:text-[#1F3A2E]"
+        className="min-h-full lg:h-full overflow-x-hidden lg:overflow-hidden flex flex-col bg-[#FAF9F5] text-[#1A1A1A] antialiased selection:bg-[#C9A86A] selection:text-[#1F3A2E]"
       >
         {children}
       </body>
