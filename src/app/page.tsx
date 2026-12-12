@@ -284,6 +284,7 @@ export default function Home() {
   const [isAuthChecking, setIsAuthChecking] = useState<boolean>(true);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(true);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
+  const [profileFocusSection, setProfileFocusSection] = useState<'notifications' | null>(null);
 
   // Cross-platform theme sync when switching tabs/devices
   React.useEffect(() => {
@@ -772,6 +773,10 @@ export default function Home() {
         isMobileOpen={mobileDrawerOpen}
         onCloseMobile={() => setMobileDrawerOpen(false)}
         onSignOut={handleSignOut}
+        onOpenNotifications={() => {
+          setProfileFocusSection('notifications');
+          setIsProfileModalOpen(true);
+        }}
       />
 
       {/* Main Content Pane */}
@@ -810,7 +815,10 @@ export default function Home() {
           onOpenDatabaseSettings={() => setIsDbModalOpen(true)}
           isDatabaseConnected={isDbConnected}
           currentUser={currentUser}
-          onOpenProfileControl={() => setIsProfileModalOpen(true)}
+          onOpenProfileControl={() => {
+            setProfileFocusSection(null);
+            setIsProfileModalOpen(true);
+          }}
           onOpenAuthModal={() => setIsAuthModalOpen(true)}
           onOpenUserGuide={() => setIsUserGuideModalOpen(true)}
           onOpenArielAi={() => setIsArielAiOpen((prev) => !prev)}
@@ -1266,17 +1274,26 @@ export default function Home() {
         onMarkAllAsRead={handleMarkAllNotificationsRead}
         onClearAll={handleClearAllNotifications}
         onToggleRead={handleToggleNotificationRead}
+        onManagePush={() => {
+          setIsNotificationCenterOpen(false);
+          setProfileFocusSection('notifications');
+          setIsProfileModalOpen(true);
+        }}
       />
 
       {/* User Profile Control & 2SA Management Modal */}
       <ProfileControlModal
         isOpen={isProfileModalOpen}
-        onClose={() => setIsProfileModalOpen(false)}
+        onClose={() => {
+          setIsProfileModalOpen(false);
+          setProfileFocusSection(null);
+        }}
         currentUser={currentUser}
         onUpdateCurrentUser={handleUpdateCurrentUser}
         allUsers={users}
         onUpdateUserList={handleUpdateUserList}
         onSignOut={handleSignOut}
+        focusSection={profileFocusSection}
       />
 
       {/* Autonomous Enterprise AI Assistant "ArielMC" */}
@@ -1297,7 +1314,10 @@ export default function Home() {
           onOpenDocumentCenter={() => handleOpenDocCenter('COMMERCIAL_INVOICE')}
           onOpenDatabaseSettings={() => setIsDbModalOpen(true)}
           onOpenUserGuide={() => setIsUserGuideModalOpen(true)}
-          onOpenProfileControl={() => setIsProfileModalOpen(true)}
+          onOpenProfileControl={() => {
+            setProfileFocusSection(null);
+            setIsProfileModalOpen(true);
+          }}
         />
       )}
 

@@ -28,6 +28,7 @@ import {
   type ServerRegistrationOptions,
 } from '@/lib/webauthn-client';
 import type { RedactedPasskey } from '@/lib/passkeys';
+import { PushNotificationManager } from '@/components/PushNotificationManager';
 
 interface ProfileControlModalProps {
   isOpen: boolean;
@@ -37,6 +38,7 @@ interface ProfileControlModalProps {
   allUsers?: UserProfile[];
   onUpdateUserList?: (users: UserProfile[]) => void;
   onSignOut: () => void;
+  focusSection?: 'notifications' | null;
 }
 
 type ProfileTab = 'EDIT_PROFILE' | 'TWO_FACTOR' | 'USER_MANAGEMENT';
@@ -61,11 +63,26 @@ export const ProfileControlModal: React.FC<ProfileControlModalProps> = ({
   currentUser,
   onUpdateCurrentUser,
   onSignOut,
+  focusSection = null,
 }) => {
   const isSuperAdmin = currentUser.role === 'SUPER_ADMIN';
   const [activeTab, setActiveTab] = useState<ProfileTab>(
-    isSuperAdmin ? 'USER_MANAGEMENT' : 'EDIT_PROFILE'
+    focusSection === 'notifications'
+      ? 'TWO_FACTOR'
+      : isSuperAdmin
+        ? 'USER_MANAGEMENT'
+        : 'EDIT_PROFILE'
   );
+
+  useEffect(() => {
+    if (isOpen && focusSection === 'notifications') {
+      setActiveTab('TWO_FACTOR');
+      const timer = window.setTimeout(() => {
+        document.getElementById('notifications')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }, 100);
+      return () => window.clearTimeout(timer);
+    }
+  }, [isOpen, focusSection]);
 
   // Edit Profile State
   const [name, setName] = useState(currentUser.name);
@@ -739,6 +756,8 @@ export const ProfileControlModal: React.FC<ProfileControlModalProps> = ({
                   </div>
                 )}
               </div>
+
+              <PushNotificationManager />
 
               <div className="p-5 rounded-xl bg-[#162B22] border border-[#2C5240] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>

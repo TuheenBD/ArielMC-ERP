@@ -3,10 +3,11 @@
 import React, { useState } from 'react';
 import {
   Bell,
+  BellRing,
   CheckCircle2,
   ShieldCheck,
   Ship,
-  Sparkles,
+  Package,
   CreditCard,
   FileCheck2,
   Trash2,
@@ -91,6 +92,7 @@ interface NotificationCenterModalProps {
   onMarkAllAsRead: () => void;
   onClearAll: () => void;
   onToggleRead: (id: string) => void;
+  onManagePush?: () => void;
 }
 
 export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = ({
@@ -101,6 +103,7 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
   onMarkAllAsRead,
   onClearAll,
   onToggleRead,
+  onManagePush,
 }) => {
   const [activeFilter, setActiveFilter] = useState<'ALL' | 'UNREAD' | 'CYBERSECURITY' | 'LOGISTICS' | 'SOURCING' | 'FINANCE'>('ALL');
 
@@ -121,7 +124,7 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
       case 'LOGISTICS':
         return <Ship className="w-4 h-4 text-sky-400" />;
       case 'SOURCING':
-        return <Sparkles className="w-4 h-4 text-amber-400" />;
+        return <Package className="w-4 h-4 text-amber-400" />;
       case 'FINANCE':
         return <CreditCard className="w-4 h-4 text-indigo-400" />;
       case 'COMPLIANCE':
@@ -226,6 +229,16 @@ export const NotificationCenterModal: React.FC<NotificationCenterModalProps> = (
           </div>
 
           <div className="flex items-center space-x-2">
+            {onManagePush && (
+              <button
+                type="button"
+                onClick={onManagePush}
+                className="min-h-[36px] px-2.5 py-1 rounded-md border border-[#C8A96A]/45 bg-[#C8A96A]/15 hover:bg-[#C8A96A]/25 text-[#F2DCAB] text-[11px] font-bold flex items-center gap-1.5 cursor-pointer"
+              >
+                <BellRing className="w-3.5 h-3.5 text-[#C8A96A]" />
+                <span>Push Alerts</span>
+              </button>
+            )}
             {unreadCount > 0 && (
               <button
                 onClick={onMarkAllAsRead}

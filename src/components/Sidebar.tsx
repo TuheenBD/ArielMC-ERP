@@ -35,6 +35,7 @@ import {
   TrendingUp,
   X,
   LogOut,
+  BellRing,
 } from 'lucide-react';
 import {
   LinkedinIcon as Linkedin,
@@ -89,6 +90,7 @@ interface SidebarProps {
   isMobileOpen?: boolean;
   onCloseMobile?: () => void;
   onSignOut?: () => void;
+  onOpenNotifications?: () => void;
 }
 
 const getStationBrandName = (code: EntityCode) => {
@@ -120,6 +122,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   isMobileOpen = false,
   onCloseMobile,
   onSignOut,
+  onOpenNotifications,
 }) => {
   const [isChannelsModalOpen, setIsChannelsModalOpen] = useState(false);
   const [isStationMenuOpen, setIsStationMenuOpen] = useState(false);
@@ -901,22 +904,37 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {isDrawer && onSignOut && (
+      {isDrawer && (onSignOut || onOpenNotifications) && (
         <div
-          className={`sticky bottom-0 z-10 shrink-0 px-3 py-2.5 ${footerBg} border-t ${dividerBorder}`}
+          className={`sticky bottom-0 z-10 shrink-0 px-3 py-2.5 ${footerBg} border-t ${dividerBorder} space-y-2`}
           style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
         >
-          <button
-            type="button"
-            onClick={() => {
-              onCloseMobile?.();
-              onSignOut();
-            }}
-            className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-red-950/70 hover:bg-red-900 text-red-100 border border-red-800/80 text-xs font-bold cursor-pointer"
-          >
-            <LogOut className="w-4 h-4 shrink-0" />
-            <span>Sign Out</span>
-          </button>
+          {onOpenNotifications && (
+            <button
+              type="button"
+              onClick={() => {
+                onCloseMobile?.();
+                onOpenNotifications();
+              }}
+              className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-[#C8A96A]/15 hover:bg-[#C8A96A]/25 text-[#F2DCAB] border border-[#C8A96A]/45 text-xs font-bold cursor-pointer"
+            >
+              <BellRing className="w-4 h-4 shrink-0 text-[#C8A96A]" />
+              <span>Push Notifications</span>
+            </button>
+          )}
+          {onSignOut && (
+            <button
+              type="button"
+              onClick={() => {
+                onCloseMobile?.();
+                onSignOut();
+              }}
+              className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-red-950/70 hover:bg-red-900 text-red-100 border border-red-800/80 text-xs font-bold cursor-pointer"
+            >
+              <LogOut className="w-4 h-4 shrink-0" />
+              <span>Sign Out</span>
+            </button>
+          )}
         </div>
       )}
 

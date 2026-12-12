@@ -1,6 +1,7 @@
 import { NextResponse, NextRequest } from 'next/server';
 import { BuyerSalesOrder, OrderFulfillmentRouting, OrderLineItem, HubLocation, OrderStatus } from '@/types/erp';
 import { getSupabaseClient } from '@/lib/supabaseClient';
+import { sendPushToAllAppDevices } from '@/lib/web-push';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -463,6 +464,13 @@ export async function POST(req: NextRequest) {
         console.warn('Supabase webhook order upsert warning:', dbErr);
       }
     }
+
+    sendPushToAllAppDevices('erp', {
+      title: `New Order ${newOrder.soNumber}`,
+      body: `${newOrder.buyerCompany} · Routed to ${assignedHub} ($${newOrder.totalAmountUsd.toLocaleString()})`,
+      tag: `erp-order-${newOrder.soNumber}`,
+      url: '/?tab=ORDERS',
+    }).catch(() => {});
 
     return NextResponse.json({
       success: true,

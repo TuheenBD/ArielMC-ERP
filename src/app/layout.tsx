@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { ServiceWorkerRegistrar } from "@/components/ServiceWorkerRegistrar";
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -70,6 +71,7 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full lg:h-full overflow-x-hidden lg:overflow-hidden flex flex-col bg-[var(--background)] text-[var(--foreground)] antialiased selection:bg-[#C9A86A] selection:text-[#1F3A2E]"
       >
+        <ServiceWorkerRegistrar />
         {children}
       </body>
     </html>

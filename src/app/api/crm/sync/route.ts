@@ -1,6 +1,7 @@
 import { NextResponse, NextRequest } from 'next/server';
 import fs from 'fs/promises';
 import path from 'path';
+import { sendPushToAllAppDevices } from '@/lib/web-push';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -78,6 +79,13 @@ export async function POST(request: NextRequest) {
         db.leads.unshift({ ...payload, createdAt: payload.createdAt || new Date().toISOString() });
       }
       await fs.writeFile(DB_FILE_PATH, JSON.stringify(db, null, 2), 'utf-8');
+
+      sendPushToAllAppDevices('erp', {
+        title: `CRM Lead Synced (${targetCompany})`,
+        body: `${payload.companyName || payload.buyerName || payload.id} pushed into ERP pipeline.`,
+        tag: `erp-crm-lead-${payload.id}`,
+        url: '/?tab=SALES',
+      }).catch(() => {});
 
       return NextResponse.json({
         success: true,
