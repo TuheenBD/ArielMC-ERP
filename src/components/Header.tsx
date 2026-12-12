@@ -19,11 +19,14 @@ import {
   X,
   Star,
   Sun,
+  Moon,
+  Monitor,
   Menu,
 } from 'lucide-react';
 import { UserProfile } from '@/types/auth';
 import { ALL_PAGE_DEFINITIONS } from '@/lib/favoritesManager';
 import { FavoriteKey } from '@/types/favorites';
+import type { AppearanceMode } from '@/lib/sharedTheme';
 
 interface HeaderProps {
   companies: CompanyEntity[];
@@ -36,6 +39,8 @@ interface HeaderProps {
   onSearchChange: (q: string) => void;
   theme?: ThemeProfile;
   onSelectTheme?: (t: ThemeProfile) => void;
+  appearanceMode?: AppearanceMode;
+  onSelectAppearanceMode?: (m: AppearanceMode) => void;
   activeTab?: ActiveTab;
   salesActiveSubTab?: string;
   onSelectTab?: (tab: ActiveTab) => void;
@@ -93,6 +98,8 @@ export const Header: React.FC<HeaderProps> = ({
   onSearchChange,
   theme = 'crm-green',
   onSelectTheme,
+  appearanceMode = 'light',
+  onSelectAppearanceMode,
   activeTab,
   salesActiveSubTab,
   onSelectTab,
@@ -365,9 +372,9 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onOpenMobileMenu}
               aria-label="Open ERP Navigation Menu"
-              className="lg:hidden h-9 w-9 flex items-center justify-center rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 shrink-0 cursor-pointer"
+              className="lg:hidden min-h-[44px] min-w-[44px] flex items-center justify-center rounded-lg border border-white/15 bg-white/5 hover:bg-white/15 shrink-0 cursor-pointer"
             >
-              <Menu className="w-4 h-4 text-[#C8A96A]" />
+              <Menu className="w-5 h-5 text-[#C8A96A]" />
             </button>
           )}
           {/* Display Currency Switcher */}
@@ -376,7 +383,7 @@ export const Header: React.FC<HeaderProps> = ({
               id="currency-selector"
               value={activeCurrency.code}
               onChange={(e) => onSelectCurrency(e.target.value)}
-              className={`h-9 text-xs font-mono border rounded-lg px-2.5 focus:outline-none text-center cursor-pointer font-bold shadow-xs ${currencySelectBg}`}
+              className={`min-h-[44px] lg:h-9 text-base md:text-xs font-mono border rounded-lg px-2.5 focus:outline-none text-center cursor-pointer font-bold shadow-xs ${currencySelectBg}`}
               title="Display Currency"
             >
               {currencies.map((curr) => (
@@ -460,7 +467,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <div className="relative flex items-center">
                 <Video className={`w-3.5 h-3.5 ${activeTab === 'COMMUNICATIONS' ? 'text-[#1F3A2E]' : 'text-[#C8A96A]'}`} />
-                <span className="absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="absolute -top-1 -right-1 w-1.5 h-1.5 rounded-full bg-emerald-500" />
               </div>
               <span className="hidden sm:inline font-heading tracking-wide">Comm Hub</span>
               <span
@@ -535,7 +542,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <div className="relative flex items-center">
                 <Bot className={`w-4 h-4 ${isArielAiOpen ? 'text-[#1F3A2E]' : 'text-[#C8A96A]'}`} />
-                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-400 border border-black/30 animate-pulse" />
+                <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-emerald-400 border border-black/30" />
               </div>
               <div className="hidden xl:flex items-center gap-1.5 leading-none">
                 <span className="font-heading font-bold text-xs tracking-tight">ArielMC AI</span>
@@ -619,6 +626,37 @@ export const Header: React.FC<HeaderProps> = ({
                   <span>ERP Color Scheme</span>
                   <Palette className="w-3.5 h-3.5 text-[#1F3A2E]" />
                 </div>
+                {onSelectAppearanceMode && (
+                  <div className="grid grid-cols-3 gap-1 p-1.5 my-1.5 rounded-xl bg-slate-100 border border-[#DDE3DD]">
+                    {(
+                      [
+                        { id: 'light' as AppearanceMode, label: 'Light', icon: Sun },
+                        { id: 'dark' as AppearanceMode, label: 'Dark', icon: Moon },
+                        { id: 'system' as AppearanceMode, label: 'System', icon: Monitor },
+                      ]
+                    ).map((m) => {
+                      const MIcon = m.icon;
+                      const active = appearanceMode === m.id;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          onClick={() => {
+                            onSelectAppearanceMode(m.id);
+                          }}
+                          className={`min-h-[44px] lg:min-h-[34px] rounded-lg px-2 py-1 text-xs font-bold flex items-center justify-center gap-1 transition cursor-pointer ${
+                            active
+                              ? 'bg-[#1F3A2E] text-[#C8A96A] shadow-xs'
+                              : 'text-slate-700 hover:bg-white'
+                          }`}
+                        >
+                          <MIcon className="w-3.5 h-3.5" />
+                          <span>{m.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
                 <div className="mt-1 space-y-1 text-xs">
                   {/* Option 1: Heritage Leather & Sand */}
                   <button
@@ -1023,7 +1061,7 @@ export const Header: React.FC<HeaderProps> = ({
                   onCloseSearchWindow?.();
                 }
               }}
-              className={`w-full min-w-0 h-10 pl-10 pr-8 text-xs rounded-lg border transition-all shadow-inner focus:outline-none focus:ring-1 focus:ring-[#C8A96A] ${searchBoxBg}`}
+              className={`w-full min-w-0 min-h-[44px] lg:h-10 pl-10 pr-8 text-base md:text-xs rounded-lg border transition-all shadow-inner focus:outline-none focus:ring-1 focus:ring-[#C8A96A] ${searchBoxBg}`}
             />
             {searchQuery && (
               <button
@@ -1050,7 +1088,7 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <Bell className="w-4 h-4 text-white" />
             {unreadNotificationsCount > 0 ? (
-              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C8A96A] text-[#1F3A2E] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#1F3A2E] shadow-sm animate-pulse">
+              <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#C8A96A] text-[#1F3A2E] text-[10px] font-bold flex items-center justify-center ring-2 ring-[#1F3A2E] shadow-sm">
                 {unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount}
               </span>
             ) : (

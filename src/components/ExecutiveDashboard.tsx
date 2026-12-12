@@ -508,7 +508,7 @@ export const ExecutiveDashboard: React.FC<ExecutiveDashboardProps> = ({
       {/* 5. Dashboard Roadmap & Finalization Notice */}
       <div className="p-4 rounded-xl bg-[#FAF5EC] border border-[#C8A96A]/60 flex items-center justify-between gap-4 text-xs text-[#8A6D3B]">
         <div className="flex items-center gap-3">
-          <Sparkles className="w-5 h-5 text-[#C8A96A] shrink-0" />
+          <ShieldCheck className="w-5 h-5 text-[#C8A96A] shrink-0" />
           <div>
             <div className="font-heading font-bold text-[#1F3A2E] text-xs flex items-baseline gap-1.5">
               <span className="text-[#003177] font-black inline-flex items-baseline">

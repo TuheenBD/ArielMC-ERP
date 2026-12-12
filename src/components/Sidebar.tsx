@@ -34,6 +34,7 @@ import {
   Check,
   TrendingUp,
   X,
+  LogOut,
 } from 'lucide-react';
 import {
   LinkedinIcon as Linkedin,
@@ -87,6 +88,7 @@ interface SidebarProps {
   theme?: ThemeProfile;
   isMobileOpen?: boolean;
   onCloseMobile?: () => void;
+  onSignOut?: () => void;
 }
 
 const getStationBrandName = (code: EntityCode) => {
@@ -117,6 +119,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   theme = 'crm-green',
   isMobileOpen = false,
   onCloseMobile,
+  onSignOut,
 }) => {
   const [isChannelsModalOpen, setIsChannelsModalOpen] = useState(false);
   const [isStationMenuOpen, setIsStationMenuOpen] = useState(false);
@@ -504,9 +507,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 type="button"
                 onClick={onCloseMobile}
                 aria-label="Close ERP menu"
-                className="p-2 rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 shrink-0 cursor-pointer"
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl border border-white/15 bg-white/10 text-white hover:bg-white/20 shrink-0 cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                <X className="w-5 h-5" />
               </button>
             )}
           </div>
@@ -870,7 +873,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div className={`p-3.5 ${footerBg} text-[11px] space-y-2 text-left`}>
           <div className={`flex items-center justify-between ${footerText} text-left`}>
             <span className="flex items-center gap-1.5 text-left">
-              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse shrink-0" />
+              <span className="w-2 h-2 rounded-full bg-[#10B981] shrink-0" />
               <span className="text-[10px] font-mono font-medium text-left">ERP Engine Live</span>
             </span>
             <span className="text-[10px] font-mono text-[#C8A96A] text-left">v1.0.0</span>
@@ -897,6 +900,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         </div>
       </div>
+
+      {isDrawer && onSignOut && (
+        <div
+          className={`sticky bottom-0 z-10 shrink-0 px-3 py-2.5 ${footerBg} border-t ${dividerBorder}`}
+          style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+        >
+          <button
+            type="button"
+            onClick={() => {
+              onCloseMobile?.();
+              onSignOut();
+            }}
+            className="w-full min-h-[44px] flex items-center justify-center gap-2 rounded-xl bg-red-950/70 hover:bg-red-900 text-red-100 border border-red-800/80 text-xs font-bold cursor-pointer"
+          >
+            <LogOut className="w-4 h-4 shrink-0" />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      )}
 
       {/* Communication Channels Modal */}
       <CommunicationChannelsModal

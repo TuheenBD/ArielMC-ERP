@@ -99,6 +99,98 @@ export function applyEnterpriseThemeDom(
   }
 }
 
+export type AppearanceMode = 'light' | 'dark' | 'system';
+
+export const SHARED_MODE_COOKIE = 'arielmc_shared_mode';
+export const DEFAULT_APPEARANCE_MODE: AppearanceMode = 'light';
+
+export function isValidAppearanceMode(val: unknown): val is AppearanceMode {
+  return val === 'light' || val === 'dark' || val === 'system';
+}
+
+export function readSharedModeCookie(): AppearanceMode | null {
+  if (typeof document === 'undefined') return null;
+  const parts = document.cookie ? document.cookie.split('; ') : [];
+  for (const part of parts) {
+    const eqIdx = part.indexOf('=');
+    if (eqIdx <= 0) continue;
+    if (part.slice(0, eqIdx).trim() === SHARED_MODE_COOKIE) {
+      try {
+        const raw = decodeURIComponent(part.slice(eqIdx + 1).trim());
+        if (isValidAppearanceMode(raw)) return raw;
+      } catch {
+        // ignore
+      }
+    }
+  }
+  return null;
+}
+
+export function writeSharedModeCookie(mode: AppearanceMode): void {
+  if (typeof document === 'undefined') return;
+  const host = typeof window !== 'undefined' ? window.location.hostname.toLowerCase() : '';
+  const isArielmcDomain = host === 'arielmc.com' || host.endsWith('.arielmc.com');
+  const attrs = [
+    `${SHARED_MODE_COOKIE}=${encodeURIComponent(mode)}`,
+    'path=/',
+    'max-age=31536000',
+    'SameSite=Lax',
+  ];
+  if (isArielmcDomain) {
+    attrs.push('domain=.arielmc.com', 'Secure');
+  } else if (typeof window !== 'undefined' && window.location.protocol === 'https:') {
+    attrs.push('Secure');
+  }
+  document.cookie = attrs.join('; ');
+}
+
+export function resolveEffectiveAppearanceMode(mode: AppearanceMode): 'light' | 'dark' {
+  if (mode === 'light' || mode === 'dark') return mode;
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  return 'light';
+}
+
+export function resolveInitialAppearanceMode(localStorageKey = 'arielmc_erp_mode'): AppearanceMode {
+  const fromCookie = readSharedModeCookie();
+  if (fromCookie) return fromCookie;
+  try {
+    const saved = localStorage.getItem(localStorageKey);
+    if (saved && isValidAppearanceMode(saved)) return saved;
+  } catch {
+    // ignore
+  }
+  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+    if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+  }
+  return DEFAULT_APPEARANCE_MODE;
+}
+
+export function applyAppearanceModeDom(
+  mode: AppearanceMode,
+  localStorageKey = 'arielmc_erp_mode',
+  options?: { syncCookie?: boolean }
+): 'light' | 'dark' {
+  const effective = resolveEffectiveAppearanceMode(mode);
+  if (typeof document !== 'undefined') {
+    const root = document.documentElement;
+    root.setAttribute('data-mode', effective);
+    root.classList.toggle('dark', effective === 'dark');
+    root.classList.toggle('light', effective === 'light');
+    root.style.colorScheme = effective;
+  }
+  try {
+    localStorage.setItem(localStorageKey, mode);
+  } catch {
+    // ignore
+  }
+  if (options?.syncCookie !== false) {
+    writeSharedModeCookie(mode);
+  }
+  return effective;
+}
+
 export async function persistThemePreferenceToServer(theme: EnterpriseThemeId): Promise<void> {
   try {
     await fetch('/api/auth/theme', {

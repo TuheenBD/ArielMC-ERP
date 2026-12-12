@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import {
   CompanyEntity,
   CurrencyRate,
@@ -44,18 +45,27 @@ import { D2cMultichannelSalesSuite } from '@/components/D2cMultichannelSalesSuit
 import { MarketingManagement } from '@/components/MarketingManagement';
 import { SalesManagement, SalesSubTab } from '@/components/SalesManagement';
 import { UtilitiesManagement } from '@/components/utilities/UtilitiesManagement';
-import { OfficialDocumentCenter, DocumentType } from '@/components/OfficialDocumentCenter';
 import { DatabaseSettingsModal } from '@/components/DatabaseSettingsModal';
 import { AuthWelcomeModal } from '@/components/auth/AuthWelcomeModal';
 import { ProfileControlModal } from '@/components/profile/ProfileControlModal';
 import { NotificationCenterModal, ErpNotification, INITIAL_NOTIFICATIONS } from '@/components/NotificationCenterModal';
-import { ArielMCAICopilot } from '@/components/ai/ArielMCAICopilot';
 import { UserGuideModal } from '@/components/UserGuideModal';
 import { LiveExchangeRateModal } from '@/components/LiveExchangeRateModal';
 import { GlobalSearchResultsWindow, GlobalSearchResultItem } from '@/components/GlobalSearchResultsWindow';
 import { ArielMcErpSystemBrand } from '@/lib/brand';
-import { IDLE_TIMEOUT_MS, useIdleLogout } from '@/lib/useIdleLogout';
+import { IDLE_TIMEOUT_MS, buildTimeoutLoginUrl, useIdleLogout } from '@/lib/useIdleLogout';
 import { IdleWarningBanner } from '@/components/IdleWarningBanner';
+import { AppLockGate } from '@/components/AppLockGate';
+import type { DocumentType } from '@/components/OfficialDocumentCenter';
+
+const DynamicOfficialDocumentCenter = dynamic(
+  () => import('@/components/OfficialDocumentCenter').then((m) => m.OfficialDocumentCenter),
+  { ssr: false }
+);
+const DynamicArielMCAICopilot = dynamic(
+  () => import('@/components/ai/ArielMCAICopilot').then((m) => m.ArielMCAICopilot),
+  { ssr: false }
+);
 import {
   syncLiveExchangeRates,
   getCachedCurrencies,
@@ -64,11 +74,15 @@ import {
 } from '@/lib/forexSync';
 import { PhaseRoadmapPreview } from '@/components/PhaseRoadmapPreview';
 import {
+  AppearanceMode,
+  applyAppearanceModeDom,
   applyEnterpriseThemeDom,
   fetchThemePreferenceFromServer,
   isValidEnterpriseTheme,
   persistThemePreferenceToServer,
+  readSharedModeCookie,
   readSharedThemeCookie,
+  resolveInitialAppearanceMode,
   resolveInitialEnterpriseTheme,
 } from '@/lib/sharedTheme';
 import { initialConsignments, securityBudgetPlan, recentSecurityAudits } from '@/data/initialLogistics';
@@ -228,6 +242,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<ActiveTab>('DASHBOARD');
   const [searchQuery, setSearchQuery] = useState('');
   const [theme, setTheme] = useState<ThemeProfile>('crm-green');
+  const [appearanceMode, setAppearanceMode] = useState<AppearanceMode>('light');
   const userPickedThemeRef = React.useRef<boolean>(false);
   const lastServerThemeRef = React.useRef<ThemeProfile | null>(null);
 
@@ -238,10 +253,20 @@ export default function Home() {
       applyEnterpriseThemeDom(initialTheme, 'arielmc_erp_theme', {
         syncCookie: Boolean(readSharedThemeCookie()),
       });
+      const initialMode = resolveInitialAppearanceMode('arielmc_erp_mode');
+      setAppearanceMode(initialMode);
+      applyAppearanceModeDom(initialMode, 'arielmc_erp_mode', {
+        syncCookie: Boolean(readSharedModeCookie()),
+      });
     } catch {
       // ignore
     }
   }, []);
+
+  const handleSelectAppearanceMode = (mode: AppearanceMode) => {
+    setAppearanceMode(mode);
+    applyAppearanceModeDom(mode, 'arielmc_erp_mode');
+  };
 
   const handleSelectTheme = (newTheme: ThemeProfile) => {
     const resolved = (isValidEnterpriseTheme(newTheme) ? newTheme : 'crm-green') as ThemeProfile;
@@ -426,13 +451,37 @@ export default function Home() {
     setIsAuthModalOpen(true);
   };
 
+  const handleIdleTimeout = async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' });
+    } catch {}
+    setCurrentUser(UNASSIGNED_LOCKED_USER);
+    setIsAuthenticated(false);
+    setIsProfileModalOpen(false);
+    setIsAuthModalOpen(true);
+    if (typeof window !== 'undefined') {
+      const dest = buildTimeoutLoginUrl(window.location.pathname, window.location.search);
+      window.location.assign(dest);
+    }
+  };
+
   const { warningSecondsRemaining, staySignedIn } = useIdleLogout({
     enabled: isAuthenticated,
-    onTimeout: handleSignOut,
+    onTimeout: handleIdleTimeout,
     onKeepAlive: async () => {
       try {
-        await fetch('/api/auth/me?touch=1', { cache: 'no-store' });
-      } catch {}
+        const res = await fetch('/api/auth/refresh', {
+          method: 'POST',
+          cache: 'no-store',
+          credentials: 'same-origin',
+        });
+        if (res.status === 401) {
+          return false;
+        }
+        return true;
+      } catch {
+        return true;
+      }
     },
     onCheckServerRemainingMs: async () => {
       try {
@@ -722,10 +771,11 @@ export default function Home() {
         theme={theme}
         isMobileOpen={mobileDrawerOpen}
         onCloseMobile={() => setMobileDrawerOpen(false)}
+        onSignOut={handleSignOut}
       />
 
       {/* Main Content Pane */}
-      <div className="flex-1 flex flex-col min-h-screen lg:h-screen min-w-0 overflow-x-hidden lg:overflow-hidden bg-[#FAF9F5]">
+      <div className="flex-1 flex flex-col min-h-screen lg:h-screen min-w-0 overflow-x-hidden lg:overflow-hidden bg-[var(--background)]">
         {/* Global Header (Permanently pinned at top) */}
         <Header
           companies={companies}
@@ -752,6 +802,8 @@ export default function Home() {
           isSearchWindowMinimized={isSearchWindowMinimized}
           theme={theme}
           onSelectTheme={handleSelectTheme}
+          appearanceMode={appearanceMode}
+          onSelectAppearanceMode={handleSelectAppearanceMode}
           activeTab={activeTab}
           onSelectTab={setActiveTab}
           onOpenDocumentCenter={() => handleOpenDocCenter('COMMERCIAL_INVOICE')}
@@ -795,7 +847,7 @@ export default function Home() {
                 key={item.id}
                 type="button"
                 onClick={() => handleSelectTab(item.id)}
-                className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
+                className={`min-h-[44px] px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition cursor-pointer ${
                   isAct
                     ? 'bg-[#C8A96A] text-[#1F3A2E] border-[#C8A96A] shadow-xs'
                     : 'bg-white/5 text-slate-200 border-white/15 hover:bg-white/10'
@@ -1171,15 +1223,17 @@ export default function Home() {
       />
 
       {/* Official PDF Document Engine Modal */}
-      <OfficialDocumentCenter
-        isOpen={isDocCenterOpen}
-        onClose={() => setIsDocCenterOpen(false)}
-        initialDocumentType={docCenterType}
-        initialOrderId={docCenterOrderId}
-        activeEntity={activeEntity}
-        activeCurrency={activeCurrency}
-        theme={theme}
-      />
+      {isDocCenterOpen && (
+        <DynamicOfficialDocumentCenter
+          isOpen={isDocCenterOpen}
+          onClose={() => setIsDocCenterOpen(false)}
+          initialDocumentType={docCenterType}
+          initialOrderId={docCenterOrderId}
+          activeEntity={activeEntity}
+          activeCurrency={activeCurrency}
+          theme={theme}
+        />
+      )}
 
       {/* Supabase PostgreSQL Database & Persistent Storage Modal */}
       <DatabaseSettingsModal
@@ -1226,24 +1280,26 @@ export default function Home() {
       />
 
       {/* Autonomous Enterprise AI Assistant "ArielMC" */}
-      <ArielMCAICopilot
-        activeEntity={activeEntity}
-        activeCurrency={activeCurrency}
-        products={products}
-        factories={factories}
-        samples={samples}
-        orders={orders}
-        consignments={consignments}
-        crmLeads={crmLeads}
-        theme={theme}
-        isOpen={isArielAiOpen}
-        onToggleOpen={setIsArielAiOpen}
-        onNavigateTab={setActiveTab}
-        onOpenDocumentCenter={() => handleOpenDocCenter('COMMERCIAL_INVOICE')}
-        onOpenDatabaseSettings={() => setIsDbModalOpen(true)}
-        onOpenUserGuide={() => setIsUserGuideModalOpen(true)}
-        onOpenProfileControl={() => setIsProfileModalOpen(true)}
-      />
+      {isArielAiOpen && (
+        <DynamicArielMCAICopilot
+          activeEntity={activeEntity}
+          activeCurrency={activeCurrency}
+          products={products}
+          factories={factories}
+          samples={samples}
+          orders={orders}
+          consignments={consignments}
+          crmLeads={crmLeads}
+          theme={theme}
+          isOpen={isArielAiOpen}
+          onToggleOpen={setIsArielAiOpen}
+          onNavigateTab={setActiveTab}
+          onOpenDocumentCenter={() => handleOpenDocCenter('COMMERCIAL_INVOICE')}
+          onOpenDatabaseSettings={() => setIsDbModalOpen(true)}
+          onOpenUserGuide={() => setIsUserGuideModalOpen(true)}
+          onOpenProfileControl={() => setIsProfileModalOpen(true)}
+        />
+      )}
 
       {/* Live Exchange Rate Sync & Bangladesh Bank Statutory Matrix Modal */}
       <LiveExchangeRateModal
@@ -1296,6 +1352,14 @@ export default function Home() {
           </button>
         </div>
       )}
+
+      <AppLockGate
+        enabled={isAuthenticated}
+        userEmail={currentUser?.email}
+        userName={currentUser?.name}
+        onUnlocked={() => staySignedIn()}
+        onSignOut={handleSignOut}
+      />
 
       <IdleWarningBanner
         secondsRemaining={warningSecondsRemaining}

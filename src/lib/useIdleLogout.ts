@@ -4,15 +4,27 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 export const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
 export const IDLE_WARNING_MS = 60 * 1000;
-const KEEPALIVE_INTERVAL_MS = 2 * 60 * 1000;
+const KEEPALIVE_INTERVAL_MS = 3 * 60 * 1000;
 const LAST_ACTIVITY_STORAGE_KEY = 'arielmc_idle_last_activity_v1';
+
+export function buildTimeoutLoginUrl(pathname: string, search = ''): string {
+  const cleanPath = pathname && pathname.startsWith('/') && !pathname.startsWith('//') ? pathname : '/';
+  if (cleanPath === '/login' || cleanPath.startsWith('/login?')) {
+    return '/login?reason=timeout';
+  }
+  const fullTarget = `${cleanPath}${search || ''}`;
+  if (fullTarget === '/') {
+    return '/login?reason=timeout';
+  }
+  return `/login?reason=timeout&next=${encodeURIComponent(fullTarget)}`;
+}
 
 export interface UseIdleLogoutOptions {
   enabled: boolean;
   timeoutMs?: number;
   warningMs?: number;
   onTimeout: () => void | Promise<void>;
-  onKeepAlive?: () => void | Promise<void>;
+  onKeepAlive?: () => boolean | void | Promise<boolean | void>;
   onCheckServerRemainingMs?: () => Promise<number | null>;
 }
 
@@ -157,7 +169,11 @@ export function useIdleLogout({
         (forceKeepAlive || now - lastKeepAliveAt >= KEEPALIVE_INTERVAL_MS)
       ) {
         lastKeepAliveAt = now;
-        void onKeepAliveRef.current();
+        void Promise.resolve(onKeepAliveRef.current()).then((ok) => {
+          if (ok === false) {
+            triggerTimeout();
+          }
+        });
       }
     };
 

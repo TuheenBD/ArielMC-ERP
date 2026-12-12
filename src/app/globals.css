@@ -47,9 +47,67 @@ html, body {
   margin: 0;
   padding: 0;
   overflow: hidden;
-  background-color: #FAF9F5 !important;
-  color: #1A1A1A;
+  background-color: var(--background);
+  color: var(--foreground);
   font-family: 'Open Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Zero-flash cold PWA biometric lock gate */
+html[data-pwa-locked="1"] #arielmc-erp-root > *:not([data-app-lock-overlay="1"]) {
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Sovereign Dark Mode Overrides */
+html[data-mode="dark"] {
+  --background: #091510;
+  --foreground: #F3F4F6;
+  --card: #12231B;
+  --card-foreground: #F3F4F6;
+  --popover: #12231B;
+  --popover-foreground: #F3F4F6;
+  --secondary: #162B22;
+  --secondary-foreground: #E8F0EA;
+  --muted: #162B22;
+  --muted-foreground: #CFE0D5;
+  --border: #2C5240;
+  --input: #0F1E16;
+}
+
+html[data-mode="dark"] body,
+html[data-mode="dark"] #arielmc-erp-root,
+html[data-mode="dark"] #arielmc-erp-root > div.flex-1 {
+  background-color: #091510 !important;
+  color: #F3F4F6 !important;
+}
+
+html[data-mode="dark"] main .bg-white,
+html[data-mode="dark"] main [class*="bg-white"] {
+  background-color: #12231B !important;
+  color: #F3F4F6;
+}
+
+html[data-mode="dark"] main .bg-\[\#FAF9F5\],
+html[data-mode="dark"] main .bg-\[\#F8FAF8\],
+html[data-mode="dark"] main .bg-\[\#FAF5EC\] {
+  background-color: #0F1E16 !important;
+}
+
+html[data-mode="dark"] main .border-\[\#DDE3DD\] {
+  border-color: #2C5240 !important;
+}
+
+html[data-mode="dark"] main .text-\[\#1A1A1A\],
+html[data-mode="dark"] main .text-\[\#1F3A2E\],
+html[data-mode="dark"] main .text-slate-900,
+html[data-mode="dark"] main .text-slate-800 {
+  color: #F3F4F6 !important;
+}
+
+html[data-mode="dark"] main .text-\[\#6B7269\],
+html[data-mode="dark"] main .text-slate-600,
+html[data-mode="dark"] main .text-slate-500 {
+  color: #B6C9BE !important;
 }
 
 @media (max-width: 1023px) {
@@ -58,6 +116,14 @@ html, body {
     min-height: 100%;
     overflow-x: hidden;
     overflow-y: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  select,
+  textarea {
+    font-size: 16px !important;
   }
 }
 

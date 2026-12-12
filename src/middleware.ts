@@ -6,7 +6,10 @@ const PUBLIC_API_PREFIXES = [
   '/api/auth/register',
   '/api/auth/logout',
   '/api/auth/me',
+  '/api/auth/refresh',
   '/api/auth/mfa/verify',
+  '/api/auth/passkey/status',
+  '/api/auth/passkey/login',
 ];
 
 const WEBHOOK_OR_CRON_PREFIXES = [
@@ -22,11 +25,14 @@ export async function middleware(request: NextRequest) {
   if (
     pathname.startsWith('/_next') ||
     pathname.startsWith('/images') ||
+    pathname.startsWith('/icons') ||
     pathname.startsWith('/logos') ||
     pathname.startsWith('/shared-assets') ||
     pathname === '/favicon.ico' ||
     pathname === '/icon.png' ||
     pathname === '/apple-icon.png' ||
+    pathname === '/manifest.webmanifest' ||
+    pathname === '/sw.js' ||
     pathname === '/robots.txt'
   ) {
     return NextResponse.next();

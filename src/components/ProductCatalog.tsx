@@ -477,9 +477,51 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
           })}
         </div>
       ) : (
-        /* Table View */
+        /* Table View (Desktop table + Mobile 2-tier card stack) */
         <div className="rounded-xl border border-[#DDE3DD] bg-white overflow-hidden shadow-xs">
-          <div className="overflow-x-auto">
+          <div className="md:hidden divide-y divide-[#DDE3DD]">
+            {filteredProducts.map((prod) => {
+              const costing = prod.costing || {};
+              const purchaseUsd = costing.factoryCostUsd || 0;
+              const fobUsd = costing.b2bFobPriceUsd || 0;
+              const marginPct = costing.arielSourcingMarginPct || 35.0;
+              return (
+                <div key={`m-${prod.id}`} className="p-3.5 space-y-2.5">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <span className="font-mono text-[11px] font-bold text-[#1F3A2E]">{prod.sku}</span>
+                      <div className="font-semibold text-sm text-[#1A1A1A] truncate">{prod.name}</div>
+                    </div>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700 shrink-0">
+                      {prod.sector}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 text-xs font-mono bg-[#FAF9F5] p-2.5 rounded-lg border border-[#DDE3DD]">
+                    <div>
+                      <span className="block text-[10px] font-sans text-[#6B7269]">Factory</span>
+                      <strong className="text-[#1F3A2E] tabular-nums">${purchaseUsd.toFixed(2)}</strong>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] font-sans text-[#6B7269]">FOB</span>
+                      <strong className="text-[#1F3A2E] tabular-nums">${fobUsd.toFixed(2)}</strong>
+                    </div>
+                    <div>
+                      <span className="block text-[10px] font-sans text-[#6B7269]">Margin</span>
+                      <strong className="text-[#14512C] tabular-nums">{marginPct.toFixed(1)}%</strong>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setCostingProduct(prod)}
+                    className="w-full min-h-[44px] rounded-xl bg-slate-100 hover:bg-slate-200 text-[#1F3A2E] text-xs font-bold transition cursor-pointer"
+                  >
+                    Open Costing Engine
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs text-[#1A1A1A]">
               <thead className="bg-[#FAF9F5] text-[11px] text-[#6B7269] uppercase font-bold border-b border-[#DDE3DD]">
                 <tr>

@@ -407,7 +407,7 @@ export const OrderManagement: React.FC<OrderManagementProps> = ({
               placeholder="Search SO #, PO #, Buyer, Factory, Master L/C, SKU..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-[#F8FAF8] border border-[#DDE3DD] rounded-lg text-xs text-[#1A1A1A] placeholder-[#6B7269] focus:outline-none focus:border-[#1F3A2E]"
+              className="w-full min-h-[44px] md:min-h-0 pl-9 pr-4 py-2 bg-[#F8FAF8] border border-[#DDE3DD] rounded-lg text-base md:text-xs text-[#1A1A1A] placeholder-[#6B7269] focus:outline-none focus:border-[#1F3A2E]"
             />
           </div>
 
@@ -415,7 +415,7 @@ export const OrderManagement: React.FC<OrderManagementProps> = ({
           <select
             value={selectedMarket}
             onChange={(e) => setSelectedMarket(e.target.value as any)}
-            className="px-3 py-2 bg-[#F8FAF8] border border-[#DDE3DD] rounded-lg text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F3A2E]"
+            className="min-h-[44px] md:min-h-0 px-3 py-2 bg-[#F8FAF8] border border-[#DDE3DD] rounded-lg text-base md:text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F3A2E]"
           >
             <option value="ALL">All Target Zones</option>
             <option value="UK">🇬🇧 United Kingdom (GBP)</option>
@@ -428,7 +428,7 @@ export const OrderManagement: React.FC<OrderManagementProps> = ({
           <select
             value={selectedSector}
             onChange={(e) => setSelectedSector(e.target.value as any)}
-            className="px-3 py-2 bg-[#F8FAF8] border border-[#DDE3DD] rounded-lg text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F3A2E]"
+            className="min-h-[44px] md:min-h-0 px-3 py-2 bg-[#F8FAF8] border border-[#DDE3DD] rounded-lg text-base md:text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F3A2E]"
           >
             <option value="ALL">All Sectors (5 Divisions)</option>
             <option value="LEATHER">💼 Leather Goods</option>
@@ -442,7 +442,7 @@ export const OrderManagement: React.FC<OrderManagementProps> = ({
           <select
             value={selectedStatus}
             onChange={(e) => setSelectedStatus(e.target.value as any)}
-            className="px-3 py-2 bg-[#F8FAF8] border border-[#DDE3DD] rounded-lg text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F3A2E]"
+            className="min-h-[44px] md:min-h-0 px-3 py-2 bg-[#F8FAF8] border border-[#DDE3DD] rounded-lg text-base md:text-xs text-[#1A1A1A] focus:outline-none focus:border-[#1F3A2E]"
           >
             <option value="ALL">All Statuses</option>
             <option value="CONFIRMED">Confirmed / L/C Opened</option>
@@ -454,9 +454,68 @@ export const OrderManagement: React.FC<OrderManagementProps> = ({
         </div>
       </div>
 
-      {/* Orders Table */}
+      {/* Orders Table (Desktop table + Mobile 2-tier cards) */}
       <div className="rounded-xl border border-[#DDE3DD] bg-white overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
+        <div className="md:hidden divide-y divide-[#DDE3DD]">
+          {filteredOrders.map((order) => {
+            const statusCfg = ORDER_STATUS_CONFIG[order.status];
+            return (
+              <div
+                key={`mobile-${order.id}`}
+                onClick={() => setSelectedOrder(order)}
+                className="p-3.5 space-y-2.5 cursor-pointer hover:bg-[#F7FAF8] transition"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-mono font-bold text-xs text-[#1F3A2E]">{order.soNumber}</div>
+                    <div className="font-bold text-sm text-[#1A1A1A] truncate">{order.buyerCompany}</div>
+                  </div>
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${statusCfg.bg} ${statusCfg.text} ${statusCfg.border}`}>
+                    {statusCfg.label}
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-2 text-xs font-mono bg-[#FAF9F5] p-2.5 rounded-lg border border-[#DDE3DD]">
+                  <div>
+                    <span className="block text-[10px] font-sans text-[#6B7269]">Quantity</span>
+                    <strong className="text-[#1F3A2E] tabular-nums">{order.totalQuantity.toLocaleString()}</strong>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] font-sans text-[#6B7269]">Value (USD)</span>
+                    <strong className="text-[#1F3A2E] tabular-nums">${order.totalAmountUsd.toLocaleString()}</strong>
+                  </div>
+                  <div>
+                    <span className="block text-[10px] font-sans text-[#6B7269]">Zone</span>
+                    <strong className="text-[#17456F]">{order.targetMarket}</strong>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedGanttOrderId(order.id);
+                      setMainView('TNA_GANTT');
+                    }}
+                    className="flex-1 min-h-[44px] rounded-xl bg-[#E8F0EA] text-[#1F3A2E] text-xs font-bold border border-[#BDE3CA] cursor-pointer"
+                  >
+                    T&amp;A Gantt
+                  </button>
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedOrder(order);
+                    }}
+                    className="flex-1 min-h-[44px] rounded-xl bg-[#1F3A2E] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Inspect OMS
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
               <tr className="border-b border-[#DDE3DD] bg-[#1F3A2E] text-[11px] font-semibold text-white uppercase tracking-wider font-montserrat">

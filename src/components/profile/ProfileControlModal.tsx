@@ -17,9 +17,17 @@ import {
   Upload,
   Clock,
   RefreshCw,
+  Fingerprint,
 } from 'lucide-react';
 import { UserProfile, UserRole, UserDepartment } from '@/types/auth';
 import { EntityCode } from '@/types/erp';
+import {
+  detectDevicePasskeyLabel,
+  isPlatformAuthenticatorAvailable,
+  startPasskeyRegistration,
+  type ServerRegistrationOptions,
+} from '@/lib/webauthn-client';
+import type { RedactedPasskey } from '@/lib/passkeys';
 
 interface ProfileControlModalProps {
   isOpen: boolean;
@@ -79,6 +87,13 @@ export const ProfileControlModal: React.FC<ProfileControlModalProps> = ({
   const [mfaError, setMfaError] = useState<string | null>(null);
   const [mfaLoading, setMfaLoading] = useState(false);
 
+  // WebAuthn Biometric Passkey Enrollment State
+  const [passkeys, setPasskeys] = useState<RedactedPasskey[]>([]);
+  const [passkeySupported, setPasskeySupported] = useState(false);
+  const [passkeyBusy, setPasskeyBusy] = useState(false);
+  const [passkeyMsg, setPasskeyMsg] = useState<string | null>(null);
+  const [passkeyError, setPasskeyError] = useState<string | null>(null);
+
   // Super Admin Approval Console State
   const [managedUsers, setManagedUsers] = useState<ServerManagedUser[]>([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
@@ -110,6 +125,76 @@ export const ProfileControlModal: React.FC<ProfileControlModalProps> = ({
       fetchManagedUsers();
     }
   }, [isOpen, isSuperAdmin, activeTab]);
+
+  const fetchPasskeys = async () => {
+    const plat = await isPlatformAuthenticatorAvailable();
+    setPasskeySupported(plat);
+    try {
+      const res = await fetch('/api/auth/passkey/list', { cache: 'no-store' });
+      const data = await res.json();
+      if (res.ok && data.ok && Array.isArray(data.passkeys)) {
+        setPasskeys(data.passkeys);
+      }
+    } catch {
+      // ignore
+    }
+  };
+
+  useEffect(() => {
+    if (isOpen && activeTab === 'TWO_FACTOR') {
+      void fetchPasskeys();
+    }
+  }, [isOpen, activeTab]);
+
+  const handleEnrollPasskey = async () => {
+    setPasskeyError(null);
+    setPasskeyMsg(null);
+    setPasskeyBusy(true);
+    try {
+      const optRes = await fetch('/api/auth/passkey/register/options', { method: 'POST' });
+      const optData = (await optRes.json().catch(() => ({}))) as {
+        ok?: boolean;
+        options?: ServerRegistrationOptions;
+        error?: string;
+      };
+      if (!optRes.ok || !optData.ok || !optData.options) {
+        throw new Error(optData.error || 'Could not initialize passkey enrollment.');
+      }
+      const label = detectDevicePasskeyLabel();
+      const credential = await startPasskeyRegistration(optData.options, label);
+      const verRes = await fetch('/api/auth/passkey/register/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(credential),
+      });
+      const verData = (await verRes.json().catch(() => ({}))) as {
+        ok?: boolean;
+        passkey?: RedactedPasskey;
+        error?: string;
+      };
+      if (!verRes.ok || !verData.ok) {
+        throw new Error(verData.error || 'Failed to verify biometric passkey.');
+      }
+      setPasskeyMsg(`Registered ${label} for 1-tap ERP unlock.`);
+      await fetchPasskeys();
+    } catch (err) {
+      setPasskeyError(err instanceof Error ? err.message : 'Passkey registration cancelled.');
+    } finally {
+      setPasskeyBusy(false);
+    }
+  };
+
+  const handleDeletePasskey = async (id: string) => {
+    setPasskeyError(null);
+    try {
+      const res = await fetch(`/api/auth/passkey/${encodeURIComponent(id)}`, { method: 'DELETE' });
+      if (res.ok) {
+        setPasskeys((prev) => prev.filter((k) => k.id !== id));
+      }
+    } catch {
+      setPasskeyError('Unable to remove passkey right now.');
+    }
+  };
 
   if (!isOpen) return null;
 
@@ -267,7 +352,8 @@ export const ProfileControlModal: React.FC<ProfileControlModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-black/20 cursor-pointer"
+            aria-label="Close profile modal"
+            className="min-w-[44px] min-h-[44px] flex items-center justify-center text-gray-400 hover:text-white rounded-lg hover:bg-black/20 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -529,7 +615,7 @@ export const ProfileControlModal: React.FC<ProfileControlModalProps> = ({
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0F1E16] border border-[#2C5240] text-white text-xs"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#0F1E16] border border-[#2C5240] text-white text-base md:text-sm"
                   />
                 </div>
                 <div>
@@ -538,7 +624,7 @@ export const ProfileControlModal: React.FC<ProfileControlModalProps> = ({
                     type="text"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0F1E16] border border-[#2C5240] text-white text-xs"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#0F1E16] border border-[#2C5240] text-white text-base md:text-sm"
                   />
                 </div>
               </div>
@@ -550,7 +636,7 @@ export const ProfileControlModal: React.FC<ProfileControlModalProps> = ({
                     type="text"
                     value={designation}
                     onChange={(e) => setDesignation(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0F1E16] border border-[#2C5240] text-white text-xs"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#0F1E16] border border-[#2C5240] text-white text-base md:text-sm"
                   />
                 </div>
                 <div>
@@ -558,7 +644,7 @@ export const ProfileControlModal: React.FC<ProfileControlModalProps> = ({
                   <select
                     value={primaryEntity}
                     onChange={(e) => setPrimaryEntity(e.target.value as EntityCode)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0F1E16] border border-[#2C5240] text-white text-xs"
+                    className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#0F1E16] border border-[#2C5240] text-white text-base md:text-sm"
                   >
                     <option value="ARIEL_BD">ArielMC BD</option>
                     <option value="ARIEL_UK">ArielMC UK</option>
@@ -594,7 +680,67 @@ export const ProfileControlModal: React.FC<ProfileControlModalProps> = ({
                 </div>
               )}
 
-              <div className="p-5 rounded-xl bg-[#162B22] border border-[#2C5240] flex items-center justify-between gap-4">
+              <div className="p-4 rounded-xl bg-[#162B22] border border-[#2C5240] space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                      <Fingerprint className="w-4 h-4 text-[#C8A96A]" />
+                      <span>Biometric Passkeys (Face ID / Touch ID)</span>
+                    </h3>
+                    <p className="text-xs text-[#CFE0D5] mt-1">
+                      Enroll this device for 1-tap cold PWA and sign-in verification.
+                    </p>
+                  </div>
+                  {passkeySupported && (
+                    <button
+                      type="button"
+                      onClick={handleEnrollPasskey}
+                      disabled={passkeyBusy}
+                      className="min-h-[44px] px-4 py-2 rounded-xl bg-[#C8A96A] text-[#1F3A2E] font-bold text-xs cursor-pointer disabled:opacity-50 shrink-0"
+                    >
+                      {passkeyBusy ? 'Waiting for Biometric...' : 'Enroll Passkey'}
+                    </button>
+                  )}
+                </div>
+                {passkeyError && (
+                  <div className="p-2.5 rounded-lg bg-red-950/60 border border-red-800 text-red-200 text-xs">
+                    {passkeyError}
+                  </div>
+                )}
+                {passkeyMsg && (
+                  <div className="p-2.5 rounded-lg bg-emerald-950/60 border border-emerald-800 text-emerald-200 text-xs">
+                    {passkeyMsg}
+                  </div>
+                )}
+                {passkeys.length > 0 && (
+                  <div className="space-y-2 pt-2 border-t border-[#2C5240]">
+                    {passkeys.map((pk) => (
+                      <div
+                        key={pk.id}
+                        className="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-[#0F1E16] border border-[#2C5240]/80 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-semibold text-white truncate">{pk.label}</div>
+                          <div className="text-[11px] text-[#CFE0D5]">
+                            Added {new Date(pk.createdAt).toLocaleDateString()}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDeletePasskey(pk.id)}
+                          className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-red-300 hover:bg-red-950/60 cursor-pointer shrink-0"
+                          title="Revoke passkey"
+                          aria-label={`Remove ${pk.label}`}
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="p-5 rounded-xl bg-[#162B22] border border-[#2C5240] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
                   <h3 className="text-sm font-bold text-white flex items-center gap-2">
                     <Smartphone className="w-4 h-4 text-[#C8A96A]" />
@@ -611,7 +757,7 @@ export const ProfileControlModal: React.FC<ProfileControlModalProps> = ({
                     type="button"
                     onClick={handleStartMfaEnrollment}
                     disabled={mfaLoading}
-                    className="px-4 py-2 rounded-xl bg-[#C8A96A] text-[#1F3A2E] font-bold text-xs cursor-pointer"
+                    className="min-h-[44px] px-4 py-2 rounded-xl bg-[#C8A96A] text-[#1F3A2E] font-bold text-xs cursor-pointer shrink-0"
                   >
                     {mfaLoading ? 'Preparing...' : 'Enroll / Add Authenticator'}
                   </button>
@@ -669,14 +815,14 @@ export const ProfileControlModal: React.FC<ProfileControlModalProps> = ({
               onClose();
               onSignOut();
             }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-950/60 text-red-200 hover:bg-red-900/60 border border-red-800/80 font-semibold cursor-pointer"
+            className="min-h-[44px] flex items-center gap-1.5 px-4 py-2 rounded-lg bg-red-950/60 text-red-200 hover:bg-red-900/60 border border-red-800/80 font-semibold cursor-pointer"
           >
-            <LogOut className="w-3.5 h-3.5" />
+            <LogOut className="w-4 h-4" />
             <span>Sign Out</span>
           </button>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 rounded-lg bg-[#1F3A2E] text-white hover:bg-[#2C5240] border border-[#2C5240] font-semibold cursor-pointer"
+            className="min-h-[44px] px-5 py-2 rounded-lg bg-[#1F3A2E] text-white hover:bg-[#2C5240] border border-[#2C5240] font-semibold cursor-pointer"
           >
             Done
           </button>

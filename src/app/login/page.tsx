@@ -8,12 +8,14 @@ function ErpLoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get('next');
+  const reason = searchParams.get('reason');
 
   return (
-    <div className="min-h-screen w-screen bg-[#091510]">
+    <div className="min-h-screen w-screen bg-[var(--background)]">
       <AuthWelcomeModal
         isOpen={true}
         forceLock={true}
+        timeoutReason={reason === 'timeout'}
         onLoginSuccess={() => {
           const target = nextPath && nextPath.startsWith('/') ? nextPath : '/';
           router.replace(target);

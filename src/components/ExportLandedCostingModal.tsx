@@ -12,13 +12,13 @@ import {
   Box,
   ShieldCheck,
   FileCheck2,
-  Sparkles,
   ArrowRight,
   Landmark,
   Save,
   CheckCircle2,
   Layers,
   Info,
+  AlertTriangle,
 } from "lucide-react";
 
 interface ExportLandedCostingModalProps {
@@ -67,6 +67,7 @@ export const ExportLandedCostingModal: React.FC<ExportLandedCostingModalProps> =
   const [targetMarginPct, setTargetMarginPct] = useState<number>(
     product.costing.arielSourcingMarginPct || 35.0
   );
+  const [confirmLowMarginOpen, setConfirmLowMarginOpen] = useState<boolean>(false);
 
   // Step 4: Bangladesh Bank Cash Incentive
   const [incentiveCategory, setIncentiveCategory] = useState<string>(
@@ -120,7 +121,7 @@ export const ExportLandedCostingModal: React.FC<ExportLandedCostingModalProps> =
   const slab2Fob = Number((calculatedFobPriceUsd * 0.93).toFixed(2)); // 7% volume discount
   const slab3Fob = Number((calculatedFobPriceUsd * 0.86).toFixed(2)); // 14% FCL discount
 
-  const handleSave = () => {
+  const commitSaveCosting = () => {
     const updated: ProductItem = {
       ...product,
       costing: {
@@ -168,7 +169,16 @@ export const ExportLandedCostingModal: React.FC<ExportLandedCostingModalProps> =
     };
 
     onSaveCosting(updated);
+    setConfirmLowMarginOpen(false);
     onClose();
+  };
+
+  const handleSave = () => {
+    if (targetMarginPct < 30 && !confirmLowMarginOpen) {
+      setConfirmLowMarginOpen(true);
+      return;
+    }
+    commitSaveCosting();
   };
 
   return (
@@ -231,7 +241,7 @@ export const ExportLandedCostingModal: React.FC<ExportLandedCostingModalProps> =
         <div className="p-6 overflow-y-auto space-y-6 flex-1 text-xs bg-[#FAF9F5]">
           {/* Top Banner: Golden Rule */}
           <div className="p-3.5 rounded-xl bg-[#FAF5EC] border border-[#C8A96A]/50 flex items-start gap-3">
-            <Sparkles className="w-4 h-4 text-[#8A6D3B] shrink-0 mt-0.5" />
+            <ShieldCheck className="w-4 h-4 text-[#8A6D3B] shrink-0 mt-0.5" />
             <div className="text-[11px] leading-relaxed text-[#5C4518]">
               <strong className="text-[#8A6D3B] font-bold">ArielMC Merchant Law:</strong> “If you cannot win on purchase, you cannot stand in export business.” Calculate your purchase savings, allocate export transit reserves, lock your 35-40% margin, and capture the 9.5% Bangladesh Bank cash subsidy.
             </div>
@@ -586,8 +596,42 @@ export const ExportLandedCostingModal: React.FC<ExportLandedCostingModalProps> =
           </div>
         </div>
 
+        {confirmLowMarginOpen && (
+          <div
+            role="alertdialog"
+            aria-modal="true"
+            className="mx-4 mb-3 p-4 rounded-xl bg-amber-50 border-2 border-amber-500 text-amber-950 space-y-3"
+          >
+            <div className="flex items-start gap-2.5">
+              <AlertTriangle className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+              <div className="text-xs leading-relaxed">
+                <p className="font-bold">Below 30–35% Enterprise Margin Gate ({targetMarginPct.toFixed(1)}%)</p>
+                <p className="mt-0.5">
+                  Saving this FOB costing below the 30% net profit hurdle lowers export profitability. Confirm exception override before committing to the catalog.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setConfirmLowMarginOpen(false)}
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-amber-400 bg-white text-xs font-bold text-amber-950 cursor-pointer"
+              >
+                Adjust Margin
+              </button>
+              <button
+                type="button"
+                onClick={commitSaveCosting}
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold cursor-pointer"
+              >
+                Confirm Exception Override
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Modal Footer */}
-        <div className="px-6 py-3.5 border-t border-[#DDE3DD] bg-white flex items-center justify-between shrink-0">
+        <div className="px-6 py-3.5 border-t border-[#DDE3DD] bg-white flex items-center justify-between shrink-0 gap-3 flex-wrap">
           <div className="text-xs text-[#6B7269]">
             Product SKU: <strong className="text-[#1F3A2E]">{product.sku}</strong> • Sourcing Partner:{" "}
             <strong className="text-[#1F3A2E]">{product.partnerFactory.factoryName}</strong>
@@ -597,7 +641,7 @@ export const ExportLandedCostingModal: React.FC<ExportLandedCostingModalProps> =
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 rounded-xl border border-[#DDE3DD] hover:bg-[#F4F6F4] text-xs font-semibold text-[#1A1A1A] transition"
+              className="min-h-[44px] px-4 py-2 rounded-xl border border-[#DDE3DD] hover:bg-[#F4F6F4] text-xs font-semibold text-[#1A1A1A] transition cursor-pointer"
             >
               Cancel
             </button>
@@ -605,7 +649,7 @@ export const ExportLandedCostingModal: React.FC<ExportLandedCostingModalProps> =
             <button
               type="button"
               onClick={handleSave}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1F3A2E] hover:bg-[#162B22] text-[#C8A96A] text-xs font-bold transition shadow-md"
+              className="min-h-[44px] flex items-center gap-2 px-5 py-2 rounded-xl bg-[#1F3A2E] hover:bg-[#162B22] text-[#C8A96A] text-xs font-bold transition shadow-md cursor-pointer"
             >
               <Save className="w-4 h-4 text-[#C8A96A]" />
               <span>Save & Apply Costing to Catalog</span>
