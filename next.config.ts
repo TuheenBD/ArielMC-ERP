@@ -30,6 +30,9 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   serverExternalPackages: ["web-push"],
+  experimental: {
+    agentUpgrade: "security",
+  },
   async rewrites() {
     return [
       {
