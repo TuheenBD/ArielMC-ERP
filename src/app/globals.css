@@ -58,56 +58,20 @@ html[data-pwa-locked="1"] #arielmc-erp-root > *:not([data-app-lock-overlay="1"])
   pointer-events: none !important;
 }
 
-/* Sovereign Dark Mode Overrides */
+/* Sovereign Dark Mode Root Variables */
 html[data-mode="dark"] {
-  --background: #091510;
+  --background: var(--crm-dm-bg, #091510);
   --foreground: #F3F4F6;
-  --card: #12231B;
+  --card: var(--crm-dm-card, #12231B);
   --card-foreground: #F3F4F6;
-  --popover: #12231B;
+  --popover: var(--crm-dm-card, #12231B);
   --popover-foreground: #F3F4F6;
-  --secondary: #162B22;
+  --secondary: var(--crm-dm-surface, #162B22);
   --secondary-foreground: #E8F0EA;
-  --muted: #162B22;
-  --muted-foreground: #CFE0D5;
-  --border: #2C5240;
-  --input: #0F1E16;
-}
-
-html[data-mode="dark"] body,
-html[data-mode="dark"] #arielmc-erp-root,
-html[data-mode="dark"] #arielmc-erp-root > div.flex-1 {
-  background-color: #091510 !important;
-  color: #F3F4F6 !important;
-}
-
-html[data-mode="dark"] main .bg-white,
-html[data-mode="dark"] main [class*="bg-white"] {
-  background-color: #12231B !important;
-  color: #F3F4F6;
-}
-
-html[data-mode="dark"] main .bg-\[\#FAF9F5\],
-html[data-mode="dark"] main .bg-\[\#F8FAF8\],
-html[data-mode="dark"] main .bg-\[\#FAF5EC\] {
-  background-color: #0F1E16 !important;
-}
-
-html[data-mode="dark"] main .border-\[\#DDE3DD\] {
-  border-color: #2C5240 !important;
-}
-
-html[data-mode="dark"] main .text-\[\#1A1A1A\],
-html[data-mode="dark"] main .text-\[\#1F3A2E\],
-html[data-mode="dark"] main .text-slate-900,
-html[data-mode="dark"] main .text-slate-800 {
-  color: #F3F4F6 !important;
-}
-
-html[data-mode="dark"] main .text-\[\#6B7269\],
-html[data-mode="dark"] main .text-slate-600,
-html[data-mode="dark"] main .text-slate-500 {
-  color: #B6C9BE !important;
+  --muted: var(--crm-dm-surface, #162B22);
+  --muted-foreground: var(--crm-dm-text-muted, #C2D1C7);
+  --border: var(--crm-dm-border, #2C5240);
+  --input: var(--crm-dm-surface, #0F1E16);
 }
 
 @media (max-width: 1023px) {
@@ -249,12 +213,13 @@ button.bg-slate-800:hover:not(:disabled) {
 /* -------------------------------------------------------------
    Category 2: Crisp Light / White / Outline Glass Buttons
    ------------------------------------------------------------- */
-button.bg-white:hover:not(:disabled),
-button[class*="bg-white"]:hover:not(:disabled),
-button.bg-slate-50:hover:not(:disabled),
-button.bg-slate-100:hover:not(:disabled),
-button.bg-gray-50:hover:not(:disabled),
-button.bg-gray-100:hover:not(:disabled) {
+html:not([data-mode="dark"]) button.bg-white:hover:not(:disabled),
+html:not([data-mode="dark"]) button[class^="bg-white"]:hover:not(:disabled),
+html:not([data-mode="dark"]) button[class*=" bg-white"]:hover:not(:disabled),
+html:not([data-mode="dark"]) button.bg-slate-50:hover:not(:disabled),
+html:not([data-mode="dark"]) button.bg-slate-100:hover:not(:disabled),
+html:not([data-mode="dark"]) button.bg-gray-50:hover:not(:disabled),
+html:not([data-mode="dark"]) button.bg-gray-100:hover:not(:disabled) {
   background: rgba(255, 255, 255, 0.90) !important;
   backdrop-filter: blur(14px) saturate(160%) !important;
   -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
@@ -337,7 +302,7 @@ nav button:hover:not(:disabled) {
 /* -------------------------------------------------------------
    shadcn/ui & Modern Dashboard Glass Utilities
    ------------------------------------------------------------- */
-.glass-panel {
+html:not([data-mode="dark"]) .glass-panel {
   background: rgba(255, 255, 255, 0.84) !important;
   backdrop-filter: blur(16px) saturate(150%) !important;
   -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
@@ -345,7 +310,7 @@ nav button:hover:not(:disabled) {
   box-shadow: 0 10px 30px 0 rgba(31, 58, 46, 0.05), inset 0 1px 1px 0 rgba(255, 255, 255, 0.95) !important;
 }
 
-.glass-card {
+html:not([data-mode="dark"]) .glass-card {
   background: rgba(255, 255, 255, 0.92) !important;
   backdrop-filter: blur(12px) saturate(140%) !important;
   -webkit-backdrop-filter: blur(12px) saturate(140%) !important;
@@ -354,12 +319,12 @@ nav button:hover:not(:disabled) {
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.glass-card:hover {
+html:not([data-mode="dark"]) .glass-card:hover {
   border-color: rgba(31, 58, 46, 0.3) !important;
   box-shadow: 0 12px 32px -4px rgba(31, 58, 46, 0.09), inset 0 1px 1px 0 rgba(255, 255, 255, 0.95) !important;
 }
 
-.glass-button {
+html:not([data-mode="dark"]) .glass-button {
   background: rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(10px) saturate(130%);
   -webkit-backdrop-filter: blur(10px) saturate(130%);
@@ -368,7 +333,7 @@ nav button:hover:not(:disabled) {
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.glass-button:hover {
+html:not([data-mode="dark"]) .glass-button:hover {
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -395,18 +360,22 @@ nav button:hover:not(:disabled) {
   background: rgba(31, 58, 46, 0.35);
 }
 
-/* Light Ivory White Canvas for All Themes (#FAF9F5) */
-body,
-#arielmc-erp-root,
-.bg-\[\#F4F6F4\],
-[class*="bg-[#F4F6F4]"],
-.bg-\[\#F8F6F2\],
-[class*="bg-[#F8F6F2]"],
-.bg-\[\#F0F4FA\],
-[class*="bg-[#F0F4FA]"],
-.bg-\[\#F8FAF8\],
-[class*="bg-[#F8FAF8]"],
-.bg-ivory {
+/* Light Ivory White Canvas for All Themes (#FAF9F5) — strictly scoped to Light Mode without matching hover:bg-* */
+html:not([data-mode="dark"]) body,
+html:not([data-mode="dark"]) #arielmc-erp-root,
+html:not([data-mode="dark"]) .bg-\[\#F4F6F4\],
+html:not([data-mode="dark"]) [class^="bg-[#F4F6F4]"],
+html:not([data-mode="dark"]) [class*=" bg-[#F4F6F4]"],
+html:not([data-mode="dark"]) .bg-\[\#F8F6F2\],
+html:not([data-mode="dark"]) [class^="bg-[#F8F6F2]"],
+html:not([data-mode="dark"]) [class*=" bg-[#F8F6F2]"],
+html:not([data-mode="dark"]) .bg-\[\#F0F4FA\],
+html:not([data-mode="dark"]) [class^="bg-[#F0F4FA]"],
+html:not([data-mode="dark"]) [class*=" bg-[#F0F4FA]"],
+html:not([data-mode="dark"]) .bg-\[\#F8FAF8\],
+html:not([data-mode="dark"]) [class^="bg-[#F8FAF8]"],
+html:not([data-mode="dark"]) [class*=" bg-[#F8FAF8]"],
+html:not([data-mode="dark"]) .bg-ivory {
   background-color: #FAF9F5 !important;
 }
 
@@ -2616,4 +2585,611 @@ h1, h2, h3, h4, h5, h6, .font-heading {
 }
 .crm-shell footer .text-xs {
   font-size: 13.5px !important;
+}
+
+/* ============================================================================
+   AUTHORITATIVE DARK MODE & 8-THEME PARITY SYSTEM (html[data-mode="dark"])
+   Overrides all light theme tokens, surfaces, cards, pills, tables, gradients,
+   inputs, modals, and typography while leaving Light Mode untouched.
+   ============================================================================ */
+
+/* 1. Per-Theme Dark Surface & Contrast Palette Tokens */
+html[data-mode="dark"],
+html[data-mode="dark"][data-theme="crm-green"],
+html[data-mode="dark"] [data-theme="crm-green"] {
+  --crm-dm-bg: #08130E;
+  --crm-dm-card: #11221A;
+  --crm-dm-surface: #0D1B14;
+  --crm-dm-elevated: #183226;
+  --crm-dm-tint: rgba(20, 81, 44, 0.34);
+  --crm-dm-border: #284B3A;
+  --crm-dm-divide: #1F3C2E;
+  --crm-dm-text-muted: #B9CBBF;
+  --crm-dm-accent-text: #6EE7B7;
+  --crm-dm-accent-border: rgba(52, 211, 153, 0.35);
+}
+
+html[data-mode="dark"][data-theme="royal-blue"],
+html[data-mode="dark"] [data-theme="royal-blue"] {
+  --crm-dm-bg: #070D19;
+  --crm-dm-card: #0F1A2E;
+  --crm-dm-surface: #0B1424;
+  --crm-dm-elevated: #172744;
+  --crm-dm-tint: rgba(37, 99, 235, 0.20);
+  --crm-dm-border: #253B61;
+  --crm-dm-divide: #1C2E4D;
+  --crm-dm-text-muted: #BAC8DF;
+  --crm-dm-accent-text: #93C5FD;
+  --crm-dm-accent-border: rgba(96, 165, 250, 0.38);
+}
+
+html[data-mode="dark"][data-theme="hydrangea"],
+html[data-mode="dark"] [data-theme="hydrangea"] {
+  --crm-dm-bg: #110516;
+  --crm-dm-card: #1D0A25;
+  --crm-dm-surface: #16071D;
+  --crm-dm-elevated: #2A1035;
+  --crm-dm-tint: rgba(173, 86, 196, 0.22);
+  --crm-dm-border: #421E52;
+  --crm-dm-divide: #331540;
+  --crm-dm-text-muted: #D5C1DF;
+  --crm-dm-accent-text: #F0ABFC;
+  --crm-dm-accent-border: rgba(217, 70, 239, 0.38);
+}
+
+html[data-mode="dark"][data-theme="california-beaches"],
+html[data-mode="dark"] [data-theme="california-beaches"] {
+  --crm-dm-bg: #071318;
+  --crm-dm-card: #0E1F27;
+  --crm-dm-surface: #0A181F;
+  --crm-dm-elevated: #152D38;
+  --crm-dm-tint: rgba(43, 107, 136, 0.28);
+  --crm-dm-border: #214554;
+  --crm-dm-divide: #183642;
+  --crm-dm-text-muted: #B6CDD6;
+  --crm-dm-accent-text: #7DD3FC;
+  --crm-dm-accent-border: rgba(102, 196, 255, 0.38);
+}
+
+html[data-mode="dark"][data-theme="mossy-hollow"],
+html[data-mode="dark"] [data-theme="mossy-hollow"] {
+  --crm-dm-bg: #0E1109;
+  --crm-dm-card: #181C0F;
+  --crm-dm-surface: #13160B;
+  --crm-dm-elevated: #232817;
+  --crm-dm-tint: rgba(99, 107, 47, 0.28);
+  --crm-dm-border: #383F22;
+  --crm-dm-divide: #2B301A;
+  --crm-dm-text-muted: #C6CCB3;
+  --crm-dm-accent-text: #D4DE95;
+  --crm-dm-accent-border: rgba(212, 222, 149, 0.38);
+}
+
+html[data-mode="dark"][data-theme="ink-wash"],
+html[data-mode="dark"] [data-theme="ink-wash"] {
+  --crm-dm-bg: #0D0F12;
+  --crm-dm-card: #171A1E;
+  --crm-dm-surface: #121417;
+  --crm-dm-elevated: #22262C;
+  --crm-dm-tint: rgba(109, 129, 150, 0.22);
+  --crm-dm-border: #32373E;
+  --crm-dm-divide: #262A30;
+  --crm-dm-text-muted: #C2C8D0;
+  --crm-dm-accent-text: #E2E8F0;
+  --crm-dm-accent-border: rgba(148, 163, 184, 0.38);
+}
+
+html[data-mode="dark"][data-theme="fresh-peach"],
+html[data-mode="dark"] [data-theme="fresh-peach"] {
+  --crm-dm-bg: #140B09;
+  --crm-dm-card: #211411;
+  --crm-dm-surface: #1A0F0C;
+  --crm-dm-elevated: #2F1D18;
+  --crm-dm-tint: rgba(200, 117, 82, 0.24);
+  --crm-dm-border: #4A2E27;
+  --crm-dm-divide: #38221D;
+  --crm-dm-text-muted: #D8C3BC;
+  --crm-dm-accent-text: #FDBA74;
+  --crm-dm-accent-border: rgba(227, 154, 123, 0.40);
+}
+
+html[data-mode="dark"][data-theme="stormy-morning"],
+html[data-mode="dark"] [data-theme="stormy-morning"] {
+  --crm-dm-bg: #0A1017;
+  --crm-dm-card: #131D28;
+  --crm-dm-surface: #0E161F;
+  --crm-dm-elevated: #1C2B3B;
+  --crm-dm-tint: rgba(56, 73, 89, 0.35);
+  --crm-dm-border: #2B3F54;
+  --crm-dm-divide: #203040;
+  --crm-dm-text-muted: #BCCADB;
+  --crm-dm-accent-text: #93C5FD;
+  --crm-dm-accent-border: rgba(136, 189, 242, 0.38);
+}
+
+/* 2. Root Canvas & Footer */
+html[data-mode="dark"],
+html[data-mode="dark"] body,
+html[data-mode="dark"] #arielmc-erp-root,
+html[data-mode="dark"] #arielmc-erp-root > div.flex-1,
+html[data-mode="dark"] #arielmc-erp-root main,
+html[data-mode="dark"] .crm-shell main {
+  background-color: var(--crm-dm-bg) !important;
+  color: #F3F4F6 !important;
+}
+
+html[data-mode="dark"] #arielmc-erp-root footer,
+html[data-mode="dark"] .crm-shell footer {
+  background-color: var(--crm-dm-bg) !important;
+  border-color: var(--crm-dm-border) !important;
+  color: var(--crm-dm-text-muted) !important;
+}
+
+html[data-mode="dark"] #arielmc-erp-root footer .text-\[\#1F3A2E\],
+html[data-mode="dark"] #arielmc-erp-root footer [class*="text-[#1F3A2E]"],
+html[data-mode="dark"] #arielmc-erp-root footer .text-\[\#1A1A1A\],
+html[data-mode="dark"] #arielmc-erp-root footer .text-emerald-700,
+html[data-mode="dark"] #arielmc-erp-root footer .text-emerald-800 {
+  color: var(--crm-dm-accent-text) !important;
+}
+
+/* 3. Primary Cards & Modal Surfaces (Main + Dialogs + Modals; never matches bg-white/10 or hover:bg-white) */
+html[data-mode="dark"] main .bg-white,
+html[data-mode="dark"] main .bg-white\/95,
+html[data-mode="dark"] main .bg-white\/90,
+html[data-mode="dark"] main .bg-white\/80,
+html[data-mode="dark"] main .bg-white\/70,
+html[data-mode="dark"] main .bg-white\/60,
+html[data-mode="dark"] main .bg-ivory,
+html[data-mode="dark"] [role="dialog"] .bg-white,
+html[data-mode="dark"] .fixed .bg-white {
+  background-color: var(--crm-dm-card) !important;
+  color: #F3F4F6;
+}
+
+/* 4. Secondary / Sub-card / Neutral Inset Surfaces (explicit & space-bounded, never matching hover:bg-*) */
+html[data-mode="dark"] main .bg-slate-50,
+html[data-mode="dark"] main [class^="bg-slate-50/"],
+html[data-mode="dark"] main [class*=" bg-slate-50/"],
+html[data-mode="dark"] main .bg-slate-100,
+html[data-mode="dark"] main .bg-slate-200,
+html[data-mode="dark"] main .bg-gray-50,
+html[data-mode="dark"] main [class^="bg-gray-50/"],
+html[data-mode="dark"] main [class*=" bg-gray-50/"],
+html[data-mode="dark"] main .bg-gray-100,
+html[data-mode="dark"] main .bg-gray-200,
+html[data-mode="dark"] main .bg-zinc-50,
+html[data-mode="dark"] main .bg-zinc-100,
+html[data-mode="dark"] main .bg-neutral-50,
+html[data-mode="dark"] main .bg-neutral-100,
+html[data-mode="dark"] main .bg-stone-50,
+html[data-mode="dark"] main .bg-stone-100,
+html[data-mode="dark"] main .bg-\[\#FAF9F5\],
+html[data-mode="dark"] main .bg-\[\#FAF8F5\],
+html[data-mode="dark"] main .bg-\[\#FAFBF9\],
+html[data-mode="dark"] main .bg-\[\#FAFCFA\],
+html[data-mode="dark"] main .bg-\[\#F8FAF8\],
+html[data-mode="dark"] main [class^="bg-[#F8FAF8]/"],
+html[data-mode="dark"] main [class*=" bg-[#F8FAF8]/"],
+html[data-mode="dark"] main .bg-\[\#F8FAFC\],
+html[data-mode="dark"] main .bg-\[\#F8F9FA\],
+html[data-mode="dark"] main .bg-\[\#F8F6F2\],
+html[data-mode="dark"] main .bg-\[\#F8F5EE\],
+html[data-mode="dark"] main .bg-\[\#F8FBF9\],
+html[data-mode="dark"] main .bg-\[\#F9FCFA\],
+html[data-mode="dark"] main .bg-\[\#F7FAF8\],
+html[data-mode="dark"] main .bg-\[\#F4F6F4\],
+html[data-mode="dark"] main .bg-\[\#F4F6F2\],
+html[data-mode="dark"] main .bg-\[\#F4F7EB\],
+html[data-mode="dark"] main .bg-\[\#F2F4F7\],
+html[data-mode="dark"] main .bg-\[\#F1F3EE\],
+html[data-mode="dark"] main .bg-\[\#F0F4FA\],
+html[data-mode="dark"] main .bg-\[\#F0F4F1\],
+html[data-mode="dark"] main .bg-\[\#F0F5F2\],
+html[data-mode="dark"] main .bg-\[\#EEF2F6\],
+html[data-mode="dark"] main .bg-\[\#E5EAE5\],
+html[data-mode="dark"] main .bg-\[\#EAEFEA\],
+html[data-mode="dark"] main .bg-\[\#E8EDE8\],
+html[data-mode="dark"] main .bg-\[\#E8EFE8\],
+html[data-mode="dark"] main .bg-\[\#FBFBFA\],
+html[data-mode="dark"] main .bg-\[\#FCFDFB\],
+html[data-mode="dark"] main .bg-\[\#FCFDFC\],
+html[data-mode="dark"] main .bg-\[\#FDFBF7\],
+html[data-mode="dark"] main .bg-\[\#FEFDF9\],
+html[data-mode="dark"] main .bg-\[\#FFFDF9\],
+html[data-mode="dark"] .fixed .bg-slate-50,
+html[data-mode="dark"] .fixed .bg-slate-100,
+html[data-mode="dark"] .fixed .bg-gray-50,
+html[data-mode="dark"] .fixed .bg-\[\#FAF9F5\],
+html[data-mode="dark"] .fixed .bg-\[\#F8FAF8\],
+html[data-mode="dark"] .fixed .bg-\[\#F4F6F4\] {
+  background-color: var(--crm-dm-surface) !important;
+}
+
+/* 5. Brand / Positive Pastel Pills & Station Cards */
+html[data-mode="dark"] main .bg-emerald-50,
+html[data-mode="dark"] main [class^="bg-emerald-50/"],
+html[data-mode="dark"] main [class*=" bg-emerald-50/"],
+html[data-mode="dark"] main .bg-emerald-100,
+html[data-mode="dark"] main [class^="bg-emerald-100/"],
+html[data-mode="dark"] main [class*=" bg-emerald-100/"],
+html[data-mode="dark"] main .bg-emerald-200,
+html[data-mode="dark"] main .bg-teal-50,
+html[data-mode="dark"] main [class^="bg-teal-50/"],
+html[data-mode="dark"] main [class*=" bg-teal-50/"],
+html[data-mode="dark"] main .bg-teal-100,
+html[data-mode="dark"] main .bg-green-50,
+html[data-mode="dark"] main [class^="bg-green-50/"],
+html[data-mode="dark"] main [class*=" bg-green-50/"],
+html[data-mode="dark"] main .bg-green-100,
+html[data-mode="dark"] main .bg-\[\#E8F0EA\],
+html[data-mode="dark"] main .bg-\[\#E4F3E9\],
+html[data-mode="dark"] main .bg-\[\#E8F8F0\],
+html[data-mode="dark"] main .bg-\[\#E8F8EE\],
+html[data-mode="dark"] main .bg-\[\#E8F5E9\],
+html[data-mode="dark"] main .bg-\[\#E6FFFA\],
+html[data-mode="dark"] main .bg-\[\#E0F2F1\],
+html[data-mode="dark"] main .bg-\[\#EAF3DE\],
+html[data-mode="dark"] main .bg-\[\#F0FDFA\],
+html[data-mode="dark"] main .badge-good,
+html[data-mode="dark"] main .badge-usa,
+html[data-mode="dark"] .fixed .bg-emerald-50,
+html[data-mode="dark"] .fixed .bg-\[\#E8F0EA\],
+html[data-mode="dark"] .fixed .bg-\[\#E4F3E9\] {
+  background-color: var(--crm-dm-tint) !important;
+  border-color: var(--crm-dm-accent-border) !important;
+}
+
+/* 6. Amber / Gold / Selected Row Warm Pastel Fills */
+html[data-mode="dark"] main .bg-amber-50,
+html[data-mode="dark"] main [class^="bg-amber-50/"],
+html[data-mode="dark"] main [class*=" bg-amber-50/"],
+html[data-mode="dark"] main .bg-amber-100,
+html[data-mode="dark"] main .bg-yellow-50,
+html[data-mode="dark"] main .bg-yellow-100,
+html[data-mode="dark"] main .bg-orange-50,
+html[data-mode="dark"] main .bg-orange-100,
+html[data-mode="dark"] main .bg-\[\#FAF5EC\],
+html[data-mode="dark"] main [class^="bg-[#FAF5EC]/"],
+html[data-mode="dark"] main [class*=" bg-[#FAF5EC]/"],
+html[data-mode="dark"] main .bg-\[\#FAF5E6\],
+html[data-mode="dark"] main .bg-\[\#FBEED7\],
+html[data-mode="dark"] main .bg-\[\#FCF8EE\],
+html[data-mode="dark"] main .bg-\[\#FEF6E4\],
+html[data-mode="dark"] main .bg-\[\#FEF3C7\],
+html[data-mode="dark"] main .bg-\[\#FEF3D6\],
+html[data-mode="dark"] main .bg-\[\#FFF3EB\],
+html[data-mode="dark"] main .bg-\[\#FFF9EA\],
+html[data-mode="dark"] main .bg-\[\#FFFBEB\],
+html[data-mode="dark"] main .bg-\[\#FDF3E7\],
+html[data-mode="dark"] main .bg-\[\#FDECE2\],
+html[data-mode="dark"] main .badge-warn,
+html[data-mode="dark"] main .badge-au,
+html[data-mode="dark"] .fixed .bg-\[\#FAF5EC\],
+html[data-mode="dark"] .fixed .bg-amber-50 {
+  background-color: rgba(180, 130, 40, 0.16) !important;
+  border-color: rgba(200, 169, 106, 0.36) !important;
+}
+
+/* 7. Blue / Sky / Indigo Pastel Fills */
+html[data-mode="dark"] main .bg-blue-50,
+html[data-mode="dark"] main [class^="bg-blue-50/"],
+html[data-mode="dark"] main [class*=" bg-blue-50/"],
+html[data-mode="dark"] main .bg-blue-100,
+html[data-mode="dark"] main .bg-sky-50,
+html[data-mode="dark"] main .bg-sky-100,
+html[data-mode="dark"] main .bg-cyan-50,
+html[data-mode="dark"] main .bg-cyan-100,
+html[data-mode="dark"] main .bg-indigo-50,
+html[data-mode="dark"] main .bg-indigo-100,
+html[data-mode="dark"] main .bg-\[\#E8F0FA\],
+html[data-mode="dark"] main .bg-\[\#E8F3FF\],
+html[data-mode="dark"] main .bg-\[\#E0F2FE\],
+html[data-mode="dark"] main .bg-\[\#E3F2FD\],
+html[data-mode="dark"] main .bg-\[\#EBF4FC\],
+html[data-mode="dark"] main .bg-\[\#EBF7FF\],
+html[data-mode="dark"] main .bg-\[\#EFF6FF\],
+html[data-mode="dark"] main .badge-uk,
+html[data-mode="dark"] .fixed .bg-blue-50,
+html[data-mode="dark"] .fixed .bg-\[\#E8F0FA\] {
+  background-color: rgba(37, 99, 235, 0.17) !important;
+  border-color: rgba(96, 165, 250, 0.36) !important;
+}
+
+/* 8. Purple / Violet / Pink Pastel Fills */
+html[data-mode="dark"] main .bg-purple-50,
+html[data-mode="dark"] main .bg-purple-100,
+html[data-mode="dark"] main .bg-violet-50,
+html[data-mode="dark"] main .bg-violet-100,
+html[data-mode="dark"] main .bg-pink-50,
+html[data-mode="dark"] main .bg-pink-100,
+html[data-mode="dark"] main .bg-\[\#EDE7F6\],
+html[data-mode="dark"] main .bg-\[\#F3E8FF\],
+html[data-mode="dark"] main .bg-\[\#FDF2F8\],
+html[data-mode="dark"] main .badge-eu {
+  background-color: rgba(147, 51, 234, 0.18) !important;
+  border-color: rgba(192, 132, 252, 0.36) !important;
+}
+
+/* 9. Rose / Red Critical Pastel Fills */
+html[data-mode="dark"] main .bg-rose-50,
+html[data-mode="dark"] main [class^="bg-rose-50/"],
+html[data-mode="dark"] main [class*=" bg-rose-50/"],
+html[data-mode="dark"] main .bg-rose-100,
+html[data-mode="dark"] main .bg-red-50,
+html[data-mode="dark"] main [class^="bg-red-50/"],
+html[data-mode="dark"] main [class*=" bg-red-50/"],
+html[data-mode="dark"] main .bg-red-100,
+html[data-mode="dark"] main .bg-\[\#FDEAEA\],
+html[data-mode="dark"] main .bg-\[\#FDF2F2\],
+html[data-mode="dark"] main .bg-\[\#FEE2E2\],
+html[data-mode="dark"] main .bg-\[\#FEF2F2\],
+html[data-mode="dark"] main .badge-crit {
+  background-color: rgba(225, 29, 72, 0.18) !important;
+  border-color: rgba(251, 113, 133, 0.40) !important;
+}
+
+/* 10. Light Linear Gradients (e.g. from-white to-emerald-50/20 on Accounts Payable card) */
+html[data-mode="dark"] main .from-white,
+html[data-mode="dark"] main [class*=" from-white"],
+html[data-mode="dark"] main [class^="from-white"],
+html[data-mode="dark"] main .from-slate-50,
+html[data-mode="dark"] main .from-gray-50,
+html[data-mode="dark"] main .from-emerald-50,
+html[data-mode="dark"] main [class*=" from-emerald-50/"],
+html[data-mode="dark"] main .from-amber-50,
+html[data-mode="dark"] main .from-blue-50,
+html[data-mode="dark"] main .from-\[\#F7FAF8\],
+html[data-mode="dark"] main .from-\[\#F8FAF8\],
+html[data-mode="dark"] main .from-\[\#FAF9F5\] {
+  background-image: none !important;
+  background-color: var(--crm-dm-card) !important;
+  border-color: var(--crm-dm-border) !important;
+}
+
+/* 11. Dark Glass Panels, Cards & Buttons */
+html[data-mode="dark"] .glass-panel {
+  background: var(--crm-dm-card) !important;
+  backdrop-filter: blur(16px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  border: 1px solid var(--crm-dm-border) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.38) !important;
+}
+
+html[data-mode="dark"] .glass-card {
+  background: var(--crm-dm-card) !important;
+  backdrop-filter: blur(12px) saturate(135%) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(135%) !important;
+  border: 1px solid var(--crm-dm-border) !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.30) !important;
+}
+
+html[data-mode="dark"] .glass-card:hover {
+  border-color: rgba(200, 169, 106, 0.55) !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42) !important;
+}
+
+html[data-mode="dark"] .glass-button,
+html[data-mode="dark"] main button.bg-white,
+html[data-mode="dark"] main button.bg-slate-50,
+html[data-mode="dark"] main button.bg-slate-100,
+html[data-mode="dark"] main button.bg-gray-50,
+html[data-mode="dark"] main button.bg-gray-100 {
+  background-color: var(--crm-dm-elevated) !important;
+  border-color: var(--crm-dm-border) !important;
+  color: #F3F4F6 !important;
+}
+
+html[data-mode="dark"] .glass-button:hover,
+html[data-mode="dark"] main button.bg-white:hover:not(:disabled),
+html[data-mode="dark"] main button.bg-slate-50:hover:not(:disabled),
+html[data-mode="dark"] main button.bg-slate-100:hover:not(:disabled),
+html[data-mode="dark"] main button.bg-gray-50:hover:not(:disabled),
+html[data-mode="dark"] main button.bg-gray-100:hover:not(:disabled) {
+  background: var(--crm-dm-elevated) !important;
+  border-color: rgba(200, 169, 106, 0.55) !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* 12. Tables, Rows, Hover States & Dividers */
+html[data-mode="dark"] main tbody {
+  background-color: var(--crm-dm-card) !important;
+}
+
+html[data-mode="dark"] main tbody tr:not([class*="bg-[#FAF5EC]"]):not([class*="bg-rose-50"]) {
+  background-color: transparent !important;
+}
+
+html[data-mode="dark"] main tbody tr:hover,
+html[data-mode="dark"] main .hover\:bg-\[\#F8FAF8\]:hover,
+html[data-mode="dark"] main .hover\:bg-\[\#F7FAF8\]:hover,
+html[data-mode="dark"] main .hover\:bg-\[\#F4F6F4\]:hover,
+html[data-mode="dark"] main .hover\:bg-\[\#F0F4F1\]:hover,
+html[data-mode="dark"] main .hover\:bg-slate-50:hover,
+html[data-mode="dark"] main .hover\:bg-slate-100:hover,
+html[data-mode="dark"] main .hover\:bg-gray-50:hover,
+html[data-mode="dark"] main .hover\:bg-gray-100:hover,
+html[data-mode="dark"] main .hover\:bg-white:hover {
+  background-color: var(--crm-dm-elevated) !important;
+}
+
+html[data-mode="dark"] main .divide-\[\#EAEFEA\] > :not(:last-child),
+html[data-mode="dark"] main .divide-\[\#DDE3DD\] > :not(:last-child),
+html[data-mode="dark"] main .divide-\[\#E8EDE8\] > :not(:last-child),
+html[data-mode="dark"] main .divide-\[\#E8EFE8\] > :not(:last-child),
+html[data-mode="dark"] main .divide-\[\#E2E8E2\] > :not(:last-child),
+html[data-mode="dark"] main .divide-slate-200 > :not(:last-child),
+html[data-mode="dark"] main .divide-gray-200 > :not(:last-child) {
+  border-color: var(--crm-dm-divide) !important;
+}
+
+/* 13. Borders Across All Light Controls */
+html[data-mode="dark"] main .border-\[\#DDE3DD\],
+html[data-mode="dark"] main .border-\[\#EAEFEA\],
+html[data-mode="dark"] main .border-\[\#E8EDE8\],
+html[data-mode="dark"] main .border-\[\#E8EFE8\],
+html[data-mode="dark"] main .border-\[\#E2E8E2\],
+html[data-mode="dark"] main .border-\[\#E5E9E5\],
+html[data-mode="dark"] main .border-\[\#D5DEE7\],
+html[data-mode="dark"] main .border-slate-200,
+html[data-mode="dark"] main .border-slate-300,
+html[data-mode="dark"] main .border-gray-200,
+html[data-mode="dark"] main .border-gray-300,
+html[data-mode="dark"] .fixed .border-\[\#DDE3DD\],
+html[data-mode="dark"] .fixed .border-slate-200,
+html[data-mode="dark"] .fixed .border-gray-200 {
+  border-color: var(--crm-dm-border) !important;
+}
+
+html[data-mode="dark"] main .border-emerald-200,
+html[data-mode="dark"] main .border-emerald-300,
+html[data-mode="dark"] main .border-teal-200,
+html[data-mode="dark"] main .border-teal-300,
+html[data-mode="dark"] main .border-\[\#BBE3C7\],
+html[data-mode="dark"] main .border-\[\#BDE3CA\],
+html[data-mode="dark"] main .border-\[\#B7E1CD\],
+html[data-mode="dark"] main .border-\[\#A8DAB5\] {
+  border-color: var(--crm-dm-accent-border) !important;
+}
+
+/* 14. Form Inputs, Selects & Textareas Inside Dark Panels */
+html[data-mode="dark"] main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([class*="bg-"]),
+html[data-mode="dark"] main input.bg-white:not([type="checkbox"]):not([type="radio"]),
+html[data-mode="dark"] main select.bg-white,
+html[data-mode="dark"] main select:not([class*="bg-"]),
+html[data-mode="dark"] main textarea.bg-white,
+html[data-mode="dark"] main textarea:not([class*="bg-"]) {
+  background-color: var(--crm-dm-surface) !important;
+  color: #F3F4F6 !important;
+  border-color: var(--crm-dm-border) !important;
+}
+
+/* 15. Authoritative High-Contrast Typography in Dark Mode */
+html[data-mode="dark"] main .text-\[\#1A1A1A\],
+html[data-mode="dark"] main .text-\[\#1F3A2E\],
+html[data-mode="dark"] main [class*="text-[#1F3A2E]"],
+html[data-mode="dark"] main .text-\[\#172D24\],
+html[data-mode="dark"] main .text-\[\#14512C\],
+html[data-mode="dark"] main .text-\[\#111827\],
+html[data-mode="dark"] main .text-slate-950,
+html[data-mode="dark"] main .text-slate-900,
+html[data-mode="dark"] main .text-slate-800,
+html[data-mode="dark"] main .text-gray-950,
+html[data-mode="dark"] main .text-gray-900,
+html[data-mode="dark"] main .text-gray-800,
+html[data-mode="dark"] main .text-zinc-900,
+html[data-mode="dark"] main .text-zinc-800,
+html[data-mode="dark"] main .text-neutral-900,
+html[data-mode="dark"] main .text-neutral-800,
+html[data-mode="dark"] main .text-stone-900,
+html[data-mode="dark"] main .text-stone-800,
+html[data-mode="dark"] main .text-black,
+html[data-mode="dark"] .fixed .text-\[\#1A1A1A\],
+html[data-mode="dark"] .fixed .text-\[\#1F3A2E\],
+html[data-mode="dark"] .fixed .text-slate-900,
+html[data-mode="dark"] .fixed .text-slate-800,
+html[data-mode="dark"] .fixed .text-gray-900,
+html[data-mode="dark"] .fixed .text-gray-800 {
+  color: #F3F4F6 !important;
+}
+
+html[data-mode="dark"] main .text-\[\#6B7269\],
+html[data-mode="dark"] main [class*="text-[#6B7269]"],
+html[data-mode="dark"] main .text-slate-700,
+html[data-mode="dark"] main .text-slate-600,
+html[data-mode="dark"] main .text-slate-500,
+html[data-mode="dark"] main .text-slate-400,
+html[data-mode="dark"] main .text-gray-700,
+html[data-mode="dark"] main .text-gray-600,
+html[data-mode="dark"] main .text-gray-500,
+html[data-mode="dark"] main .text-gray-400,
+html[data-mode="dark"] main .text-zinc-600,
+html[data-mode="dark"] main .text-zinc-500,
+html[data-mode="dark"] .fixed .text-\[\#6B7269\],
+html[data-mode="dark"] .fixed .text-slate-600,
+html[data-mode="dark"] .fixed .text-slate-500,
+html[data-mode="dark"] .fixed .text-gray-600,
+html[data-mode="dark"] .fixed .text-gray-500 {
+  color: var(--crm-dm-text-muted) !important;
+}
+
+html[data-mode="dark"] main .text-emerald-950,
+html[data-mode="dark"] main .text-emerald-900,
+html[data-mode="dark"] main .text-emerald-800,
+html[data-mode="dark"] main .text-emerald-700,
+html[data-mode="dark"] main .text-emerald-600,
+html[data-mode="dark"] main .text-teal-900,
+html[data-mode="dark"] main .text-teal-800,
+html[data-mode="dark"] main .text-teal-700,
+html[data-mode="dark"] main .text-green-900,
+html[data-mode="dark"] main .text-green-800,
+html[data-mode="dark"] main .text-green-700,
+html[data-mode="dark"] main .text-\[\#1E6B3A\] {
+  color: var(--crm-dm-accent-text) !important;
+}
+
+html[data-mode="dark"] main .text-blue-900,
+html[data-mode="dark"] main .text-blue-800,
+html[data-mode="dark"] main .text-blue-700,
+html[data-mode="dark"] main .text-blue-600,
+html[data-mode="dark"] main .text-sky-800,
+html[data-mode="dark"] main .text-sky-700,
+html[data-mode="dark"] main .text-indigo-900,
+html[data-mode="dark"] main .text-indigo-800,
+html[data-mode="dark"] main .text-indigo-700,
+html[data-mode="dark"] main .text-\[\#17456F\],
+html[data-mode="dark"] main .text-\[\#1F5FA8\],
+html[data-mode="dark"] main .text-\[\#0369A1\] {
+  color: #93C5FD !important;
+}
+
+html[data-mode="dark"] main .text-amber-900,
+html[data-mode="dark"] main .text-amber-800,
+html[data-mode="dark"] main .text-amber-700,
+html[data-mode="dark"] main .text-orange-800,
+html[data-mode="dark"] main .text-orange-700,
+html[data-mode="dark"] main .text-\[\#7A5508\],
+html[data-mode="dark"] main .text-\[\#8A6D3B\],
+html[data-mode="dark"] main .text-\[\#8A4415\],
+html[data-mode="dark"] main .text-\[\#7A4F00\] {
+  color: #FCD34D !important;
+}
+
+html[data-mode="dark"] main .text-rose-900,
+html[data-mode="dark"] main .text-rose-800,
+html[data-mode="dark"] main .text-rose-700,
+html[data-mode="dark"] main .text-rose-600,
+html[data-mode="dark"] main .text-red-900,
+html[data-mode="dark"] main .text-red-800,
+html[data-mode="dark"] main .text-red-700,
+html[data-mode="dark"] main .text-\[\#8C1D18\],
+html[data-mode="dark"] main .text-\[\#991B1B\] {
+  color: #FDA4AF !important;
+}
+
+html[data-mode="dark"] main .text-purple-900,
+html[data-mode="dark"] main .text-purple-800,
+html[data-mode="dark"] main .text-purple-700,
+html[data-mode="dark"] main .text-\[\#4A2E7A\] {
+  color: #D8B4FE !important;
+}
+
+/* Preserve crisp dark ink inside bright Champagne Gold buttons & badges */
+html[data-mode="dark"] main .bg-\[\#C8A96A\],
+html[data-mode="dark"] main .bg-\[\#C8A96A\] *,
+html[data-mode="dark"] main .bg-\[\#C9A86A\],
+html[data-mode="dark"] main .bg-\[\#C9A86A\] *,
+html[data-mode="dark"] main [class*="from-[#C8A96A]"],
+html[data-mode="dark"] main [class*="from-[#C8A96A]"] * {
+  color: #12231B !important;
+}
+
+/* Keep solid dark CTA buttons legible with white text in Dark Mode */
+html[data-mode="dark"] main .bg-\[\#1F3A2E\],
+html[data-mode="dark"] main .bg-\[\#1E6B3A\],
+html[data-mode="dark"] main .bg-emerald-600,
+html[data-mode="dark"] main .bg-emerald-700,
+html[data-mode="dark"] main .bg-rose-600,
+html[data-mode="dark"] main .bg-blue-600 {
+  color: #FFFFFF !important;
 }
