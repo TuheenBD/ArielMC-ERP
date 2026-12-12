@@ -103,6 +103,7 @@ export type AppearanceMode = 'light' | 'dark' | 'system';
 
 export const SHARED_MODE_COOKIE = 'arielmc_shared_mode';
 export const DEFAULT_APPEARANCE_MODE: AppearanceMode = 'light';
+export const ERP_APPEARANCE_STORAGE_KEY = 'arielmc_erp_appearance_mode';
 
 export function isValidAppearanceMode(val: unknown): val is AppearanceMode {
   return val === 'light' || val === 'dark' || val === 'system';
@@ -152,24 +153,21 @@ export function resolveEffectiveAppearanceMode(mode: AppearanceMode): 'light' | 
   return 'light';
 }
 
-export function resolveInitialAppearanceMode(localStorageKey = 'arielmc_erp_mode'): AppearanceMode {
-  const fromCookie = readSharedModeCookie();
-  if (fromCookie) return fromCookie;
+export function resolveInitialAppearanceMode(localStorageKey = ERP_APPEARANCE_STORAGE_KEY): AppearanceMode {
   try {
     const saved = localStorage.getItem(localStorageKey);
     if (saved && isValidAppearanceMode(saved)) return saved;
   } catch {
     // ignore
   }
-  if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
-    if (window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
-  }
+  // Keep Light Ivory White (#FAF9F5) as the canonical ERP default unless the user
+  // explicitly selects Dark or System inside ERP's Theme menu.
   return DEFAULT_APPEARANCE_MODE;
 }
 
 export function applyAppearanceModeDom(
   mode: AppearanceMode,
-  localStorageKey = 'arielmc_erp_mode',
+  localStorageKey = ERP_APPEARANCE_STORAGE_KEY,
   options?: { syncCookie?: boolean }
 ): 'light' | 'dark' {
   const effective = resolveEffectiveAppearanceMode(mode);
@@ -185,7 +183,7 @@ export function applyAppearanceModeDom(
   } catch {
     // ignore
   }
-  if (options?.syncCookie !== false) {
+  if (options?.syncCookie === true) {
     writeSharedModeCookie(mode);
   }
   return effective;

@@ -80,7 +80,6 @@ import {
   fetchThemePreferenceFromServer,
   isValidEnterpriseTheme,
   persistThemePreferenceToServer,
-  readSharedModeCookie,
   readSharedThemeCookie,
   resolveInitialAppearanceMode,
   resolveInitialEnterpriseTheme,
@@ -253,10 +252,10 @@ export default function Home() {
       applyEnterpriseThemeDom(initialTheme, 'arielmc_erp_theme', {
         syncCookie: Boolean(readSharedThemeCookie()),
       });
-      const initialMode = resolveInitialAppearanceMode('arielmc_erp_mode');
+      const initialMode = resolveInitialAppearanceMode('arielmc_erp_appearance_mode');
       setAppearanceMode(initialMode);
-      applyAppearanceModeDom(initialMode, 'arielmc_erp_mode', {
-        syncCookie: Boolean(readSharedModeCookie()),
+      applyAppearanceModeDom(initialMode, 'arielmc_erp_appearance_mode', {
+        syncCookie: false,
       });
     } catch {
       // ignore
@@ -265,7 +264,7 @@ export default function Home() {
 
   const handleSelectAppearanceMode = (mode: AppearanceMode) => {
     setAppearanceMode(mode);
-    applyAppearanceModeDom(mode, 'arielmc_erp_mode');
+    applyAppearanceModeDom(mode, 'arielmc_erp_appearance_mode', { syncCookie: false });
   };
 
   const handleSelectTheme = (newTheme: ThemeProfile) => {
