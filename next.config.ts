@@ -10,8 +10,8 @@ const securityHeaders = [
     value: "max-age=63072000; includeSubDomains; preload",
   },
   {
-    key: "X-Frame-Options",
-    value: "SAMEORIGIN",
+    key: "Content-Security-Policy",
+    value: "frame-ancestors 'self' https://portal.arielmc.com http://localhost:3004",
   },
   {
     key: "X-Content-Type-Options",
