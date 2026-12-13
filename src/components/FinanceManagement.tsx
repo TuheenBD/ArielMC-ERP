@@ -178,6 +178,17 @@ arielmc.com | arielmc.co.uk`;
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <a
+              href="https://finance.arielmc.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#C8A96A] hover:bg-[#D6B97D] text-[#172D24] font-bold text-xs shadow-md transition-all font-['Montserrat']"
+              title="Open canonical double-entry general ledger & treasury in Ariel Finance"
+            >
+              <Landmark className="w-4 h-4" />
+              <span>Open in Ariel Finance</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </a>
             <button
               type="button"
               onClick={() => {
