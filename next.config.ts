@@ -11,7 +11,7 @@ const securityHeaders = [
   },
   {
     key: "Content-Security-Policy",
-    value: "frame-ancestors 'self' https://portal.arielmc.com http://localhost:3004",
+    value: "frame-ancestors 'self' https://portal.arielmc.com https://mobile.arielmc.com http://localhost:3004 http://localhost:3008",
   },
   {
     key: "X-Content-Type-Options",
