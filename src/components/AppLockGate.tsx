@@ -25,6 +25,7 @@ interface AppLockGateProps {
 export function isStandalonePwaClient(): boolean {
   if (typeof window === 'undefined') return false;
   try {
+    if (window.self !== window.top) return false;
     const iosStandalone = Boolean(
       (window.navigator as Navigator & { standalone?: boolean }).standalone
     );
