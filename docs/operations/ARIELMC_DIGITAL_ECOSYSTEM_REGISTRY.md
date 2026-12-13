@@ -2,7 +2,7 @@
 
 > **Classification:** Internal Back-End Operational Reference  
 > **Legal Entity:** Ariel Marketing & Communications Limited (`ArielMC`)  
-> **Last Updated:** 2026-12-07
+> **Last Updated:** 2026-12-13
 
 ---
 
@@ -62,3 +62,12 @@
 ## 3. Infrastructure & DNS Routing Guardrail
 * **Authoritative Nameservers**: Managed on **Hostinger** (`ns1.dns-parking.com`, `ns2.dns-parking.com`).
 * **CRITICAL RULE**: **Never switch root nameservers to Vercel**, as doing so breaks Hostinger corporate MX email routing (`mx1.hostinger.com`, `mx2.hostinger.com`) and Railway-hosted `os.arielmc.com`. Use DNS CNAME/A records only.
+
+---
+
+## 4. ArielMC Data Lab — Auxiliary R&D Compute & Research Tooling (2026-12-13)
+
+| Resource / Tool | Configuration / Location | Approved Scope & Governance |
+| :--- | :--- | :--- |
+| **Kaggle Notebooks** *(Google)* | Back-pocket `$0` cloud Python scratchpad (`~330 GB RAM / 96 CPU` on TPU VM or `T4 x2` GPU; phone verification & weekly quotas apply) | **Approved:** One-off heavy Python crunching (large B2B lead/trade CSVs, CBAM datasets), solar irradiance/yield ML prototypes (`Ariel - SaaS™`), and batch AI/Whisper experiments when local MacBook RAM/GPU bottlenecks.<br>**Prohibited:** Zero production hosting (ephemeral sessions; Vercel + Neon remains production). **Never** upload confidential factory MoUs, negotiated factory purchase costs, client pricing, or API keys/secrets (public or anonymized data only). |
+| **`ytb-research` Agent Skill** | Hub: `ArielMC-Enterprise-Hub/.agents/skills/ytb-research/` (symlinked into `arielmc-website`, `arielmc-catalog`, `ArielMC-ERP`, `Ariel-SaaS`; synced to `~/.gemini/config/skills/ytb-research/`) | Visual & content breakdown for YouTube, Shorts, Instagram/TikTok/Facebook Reels (`SKILL.md` + 11 sub-skills). Runs on isolated Python 3.11 `.venv` (`faster-whisper`, `yt-dlp`, `google-api-python-client`, `numpy`) + Homebrew `ffmpeg`, with Playwright/browser workflow for login-gated Facebook Reels. Optional `YOUTUBE_API_KEY` stored only in `tools/.env` (never committed). |
