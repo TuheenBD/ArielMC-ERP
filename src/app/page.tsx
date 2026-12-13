@@ -80,6 +80,7 @@ import {
   fetchThemePreferenceFromServer,
   isValidEnterpriseTheme,
   persistThemePreferenceToServer,
+  readSharedModeCookie,
   readSharedThemeCookie,
   resolveInitialAppearanceMode,
   resolveInitialEnterpriseTheme,
@@ -262,9 +263,20 @@ export default function Home() {
     }
   }, []);
 
+  const notifyParentThemeSync = (payload: { theme?: ThemeProfile; mode?: AppearanceMode }) => {
+    try {
+      if (typeof window !== 'undefined' && window.self !== window.top && window.parent) {
+        window.parent.postMessage({ type: 'arielmc-theme-sync', ...payload }, '*');
+      }
+    } catch {
+      // ignore cross-origin postMessage errors
+    }
+  };
+
   const handleSelectAppearanceMode = (mode: AppearanceMode) => {
     setAppearanceMode(mode);
-    applyAppearanceModeDom(mode, 'arielmc_erp_appearance_mode', { syncCookie: false });
+    applyAppearanceModeDom(mode, 'arielmc_erp_appearance_mode', { syncCookie: true });
+    notifyParentThemeSync({ mode });
   };
 
   const handleSelectTheme = (newTheme: ThemeProfile) => {
@@ -273,6 +285,7 @@ export default function Home() {
     lastServerThemeRef.current = resolved;
     setTheme(resolved);
     applyEnterpriseThemeDom(resolved, 'arielmc_erp_theme');
+    notifyParentThemeSync({ theme: resolved });
     void persistThemePreferenceToServer(resolved);
   };
 
@@ -293,6 +306,11 @@ export default function Home() {
         setTheme(cookieTheme as ThemeProfile);
         applyEnterpriseThemeDom(cookieTheme, 'arielmc_erp_theme', { syncCookie: false });
       }
+      const cookieMode = readSharedModeCookie();
+      if (cookieMode) {
+        setAppearanceMode(cookieMode);
+        applyAppearanceModeDom(cookieMode, 'arielmc_erp_appearance_mode', { syncCookie: false });
+      }
       if (isAuthenticated) {
         void fetchThemePreferenceFromServer().then((serverTheme) => {
           if (serverTheme && serverTheme !== lastServerThemeRef.current) {
@@ -308,13 +326,21 @@ export default function Home() {
         syncCrossAppTheme();
       }
     };
+    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
+    const handleMediaChange = () => {
+      if (appearanceMode === 'system') {
+        applyAppearanceModeDom('system', 'arielmc_erp_appearance_mode', { syncCookie: false });
+      }
+    };
+    mq?.addEventListener?.('change', handleMediaChange);
     window.addEventListener('focus', syncCrossAppTheme);
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
+      mq?.removeEventListener?.('change', handleMediaChange);
       window.removeEventListener('focus', syncCrossAppTheme);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, [isAuthenticated]);
+  }, [isAuthenticated, appearanceMode]);
 
   // Station Notifications State
   const [notifications, setNotifications] = useState<ErpNotification[]>(INITIAL_NOTIFICATIONS);

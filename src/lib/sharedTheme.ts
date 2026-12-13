@@ -154,6 +154,8 @@ export function resolveEffectiveAppearanceMode(mode: AppearanceMode): 'light' | 
 }
 
 export function resolveInitialAppearanceMode(localStorageKey = ERP_APPEARANCE_STORAGE_KEY): AppearanceMode {
+  const fromCookie = readSharedModeCookie();
+  if (fromCookie) return fromCookie;
   try {
     const saved = localStorage.getItem(localStorageKey);
     if (saved && isValidAppearanceMode(saved)) return saved;
@@ -161,7 +163,7 @@ export function resolveInitialAppearanceMode(localStorageKey = ERP_APPEARANCE_ST
     // ignore
   }
   // Keep Light Ivory White (#FAF9F5) as the canonical ERP default unless the user
-  // explicitly selects Dark or System inside ERP's Theme menu.
+  // explicitly selects Dark or System inside ERP's Theme menu or Staff Portal.
   return DEFAULT_APPEARANCE_MODE;
 }
 
