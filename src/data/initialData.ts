@@ -2,14 +2,16 @@ import { CompanyEntity, CurrencyRate, ProductItem, CorporateCommunication } from
 import { TECH_PACK_JCT_1612, TECH_PACK_BLM_1612 } from './standardTechPacks';
 
 export const OFFICIAL_COMMUNICATION_CHANNELS: CorporateCommunication = {
-  mobileBd: '+8801819273458',
-  whatsappIntl: '+8801819273458',
+  mobileBd: '+8801755526202',
+  whatsappIntl: '+8801755526202',
   emails: [
     'info@arielmc.com',
     'compliance@arielmc.com',
     'tuheen@arielmc.com',
-    'taosiat@arielmc.com',
+    'mahbub@arielmc.com',
     'razib@arielmc.com',
+    'tofazzle.hossain@arielmc.com',
+    'taosiat@arielmc.com',
     'TuheenBD@gmail.com',
     'ArielMC.BD@gmail.com',
   ],
